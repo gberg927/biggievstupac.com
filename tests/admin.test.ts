@@ -101,3 +101,25 @@ test('weighted reporting degrades safely when unavailable', async () => {
     expect(rate(3,4)).toBe('75.0%')
   } finally { mock.mockRestore() }
 })
+
+import { verifyPreview } from '../scripts/verify-preview'
+
+test('preview verification retries a new route but requires the exact Access login', async () => {
+  const host = 'bvt-pr-1.example.workers.dev'
+  const location = 'https://team.cloudflareaccess.com/cdn-cgi/access/login/' + host
+  const mock = vi.spyOn(globalThis, 'fetch')
+  const pause = vi.fn(async () => undefined)
+  try {
+    mock.mockResolvedValueOnce(new Response(null, { status: 404 }))
+    mock.mockImplementation(async () => Response.redirect(location, 302))
+    await verifyPreview(host, 'team', pause)
+    expect(pause).toHaveBeenCalledTimes(1)
+    expect(mock).toHaveBeenCalledTimes(10)
+    for (const response of [new Response('public'), new Response(null,{status:403}),
+      Response.redirect('https://other.example/',302)]) {
+      mock.mockResolvedValueOnce(response)
+      await expect(verifyPreview(host, 'team', pause)).rejects.toThrow('Expected an Access login')
+    }
+    expect(pause).toHaveBeenCalledTimes(1)
+  } finally { mock.mockRestore() }
+})

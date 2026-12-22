@@ -1,3 +1,4 @@
+import { verifyPreview } from './verify-preview'
 import { execFileSync } from 'node:child_process'
 import { createHmac } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs'
@@ -77,11 +78,6 @@ if (dry) {
   } finally {
     unlinkSync(path)
   }
-  for (const route of ['/', '/api/total', '/admin', '/api/admin']) {
-    const res = await fetch('https://' + host + route, { redirect:'manual' })
-    const login = res.status === 302 && new URL(res.headers.get('location') || '',res.url).hostname ===
-      settings.ACCESS_TEAM + '.cloudflareaccess.com'
-    if (res.status !== 403 && !login) throw Error('Unexpected anonymous response for ' + route + ': ' + res.status)
-  }
+  await verifyPreview(host, required('PREVIEW_ACCESS_TEAM'))
   console.log('Anonymous requests denied on https://' + host)
 }

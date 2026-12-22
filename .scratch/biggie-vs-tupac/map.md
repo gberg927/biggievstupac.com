@@ -4,7 +4,7 @@
 
 ## Decisions so far
 
-- [Preview workflow](issues/05-previews.md) is gated on a protected environment. Local isolation tests passed. Account setup and hosted validation remain open.
+- [Preview workflow](issues/05-previews.md) is gated on a protected environment. PR #1 is live behind owner-only Access. The protected deployment credential and automation check remain open.
 
 - [Owner report](issues/12-admin.md) is implemented locally. Deployment, Access and live metrics remain pending. [Setup and checks](../../docs/reporting.md).
 
