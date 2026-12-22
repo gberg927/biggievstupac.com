@@ -1,0 +1,65 @@
+{
+  "/": {
+    "title": "Biggie vs Tupac — Who you got?",
+    "canonical": "https://biggievstupac.com/",
+    "tags": [
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+      "<meta name=\"theme-color\" content=\"#10100f\">",
+      "<meta name=\"description\" content=\"Choose Tupac Shakur or The Notorious B.I.G. in a worldwide fan poll. Vote to explore results by location and over time.\">",
+      "<meta property=\"og:type\" content=\"website\">",
+      "<meta property=\"og:url\" content=\"https://biggievstupac.com/\">",
+      "<meta property=\"og:title\" content=\"Biggie vs Tupac. Who you got?\">",
+      "<meta property=\"og:description\" content=\"Choose Tupac Shakur or The Notorious B.I.G. in a worldwide fan poll. Vote to explore results by location and over time.\">",
+      "<meta property=\"og:image\" content=\"https://biggievstupac.com/share-neutral.png\">",
+      "<meta property=\"og:image:alt\" content=\"Biggie vs Tupac. Who you got?\">",
+      "<meta property=\"og:image:width\" content=\"1200\">",
+      "<meta property=\"og:image:height\" content=\"630\">",
+      "<meta name=\"twitter:card\" content=\"summary_large_image\">",
+      "<meta name=\"twitter:title\" content=\"Biggie vs Tupac. Who you got?\">",
+      "<meta name=\"twitter:image\" content=\"https://biggievstupac.com/share-neutral.png\">",
+      "<meta name=\"twitter:image:alt\" content=\"Biggie vs Tupac. Who you got?\">"
+    ]
+  },
+  "/pick/tupac/": {
+    "title": "Biggie vs Tupac — Who you got?",
+    "canonical": "https://biggievstupac.com/",
+    "tags": [
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+      "<meta name=\"theme-color\" content=\"#10100f\">",
+      "<meta name=\"description\" content=\"Choose Tupac Shakur or The Notorious B.I.G. in a worldwide fan poll. Vote to explore results by location and over time.\">",
+      "<meta property=\"og:type\" content=\"website\">",
+      "<meta property=\"og:url\" content=\"https://biggievstupac.com/pick/tupac/\">",
+      "<meta property=\"og:title\" content=\"I picked Tupac. Who you got?\">",
+      "<meta property=\"og:description\" content=\"Choose Tupac Shakur or The Notorious B.I.G. in a worldwide fan poll. Vote to explore results by location and over time.\">",
+      "<meta property=\"og:image\" content=\"https://biggievstupac.com/share-tupac.png\">",
+      "<meta property=\"og:image:alt\" content=\"I picked Tupac. Who you got?\">",
+      "<meta property=\"og:image:width\" content=\"1200\">",
+      "<meta property=\"og:image:height\" content=\"630\">",
+      "<meta name=\"twitter:card\" content=\"summary_large_image\">",
+      "<meta name=\"twitter:title\" content=\"I picked Tupac. Who you got?\">",
+      "<meta name=\"twitter:image\" content=\"https://biggievstupac.com/share-tupac.png\">",
+      "<meta name=\"twitter:image:alt\" content=\"I picked Tupac. Who you got?\">"
+    ]
+  },
+  "/pick/biggie/": {
+    "title": "Biggie vs Tupac — Who you got?",
+    "canonical": "https://biggievstupac.com/",
+    "tags": [
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+      "<meta name=\"theme-color\" content=\"#10100f\">",
+      "<meta name=\"description\" content=\"Choose Tupac Shakur or The Notorious B.I.G. in a worldwide fan poll. Vote to explore results by location and over time.\">",
+      "<meta property=\"og:type\" content=\"website\">",
+      "<meta property=\"og:url\" content=\"https://biggievstupac.com/pick/biggie/\">",
+      "<meta property=\"og:title\" content=\"I picked Biggie. Who you got?\">",
+      "<meta property=\"og:description\" content=\"Choose Tupac Shakur or The Notorious B.I.G. in a worldwide fan poll. Vote to explore results by location and over time.\">",
+      "<meta property=\"og:image\" content=\"https://biggievstupac.com/share-biggie.png\">",
+      "<meta property=\"og:image:alt\" content=\"I picked Biggie. Who you got?\">",
+      "<meta property=\"og:image:width\" content=\"1200\">",
+      "<meta property=\"og:image:height\" content=\"630\">",
+      "<meta name=\"twitter:card\" content=\"summary_large_image\">",
+      "<meta name=\"twitter:title\" content=\"I picked Biggie. Who you got?\">",
+      "<meta name=\"twitter:image\" content=\"https://biggievstupac.com/share-biggie.png\">",
+      "<meta name=\"twitter:image:alt\" content=\"I picked Biggie. Who you got?\">"
+    ]
+  }
+}
