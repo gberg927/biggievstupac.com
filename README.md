@@ -15,3 +15,7 @@ See the [requirements](PRD.md) and [issue queue](.scratch/biggie-vs-tupac/map.md
 Run npm run dev for local D1 voting. The CLI supplies LOCAL_PREVIEW=yes for localhost and 127.0.0.1 only. This uses a local signing key and simulated challenge. Playwright writes to .wrangler/tests.
 
 Before remote use, bind the migrated D1 database, set a separate random COOKIE_SECRET and TURNSTILE_SECRET as Worker secrets per environment and supply TURNSTILE_SITE_KEY for the allowed hostname. Keep LOCAL_PREVIEW unset. Verify a real challenge over HTTPS. Rotating COOKIE_SECRET invalidates existing voter recognition. The rate limiter allows 30 submissions per minute per network key, shared by browsers on that network.
+
+## Global tally
+
+Run `npm run migrate` before starting an updated local Worker. Migration 0002 backfills existing votes and increments the matching counter on each successful insert. For a local repair run `npm run rebuild`. This replaces both counters in one SQL statement, preserving votes. Only the public total is available before voting. Signed voters receive the split from `/api/results`. Visible results refresh after 20 seconds and on tab return.

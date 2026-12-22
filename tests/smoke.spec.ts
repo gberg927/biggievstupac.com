@@ -46,6 +46,39 @@ for (const [name, width, height] of [['Tupac', 320, 568], ['Biggie', 1366, 768]]
     await expect(page.getByRole('status')).toContainText('Vote recorded for ' + name)
     await page.reload()
     await expect(page.getByRole('status')).toContainText('Vote recorded for ' + name)
-    await expect(choice).toBeDisabled()
+    await expect(choice).toHaveCount(0)
+    await expect(page.locator(".score strong")).toHaveCount(2)
+    await page.screenshot({ path: "test-results/results-" + name + ".jpg" })
   })
 }
+
+test('reduced motion, paused polling, stale results and recovery', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.clock.install()
+  let calls = 0
+  await page.route('**/api/results', route => {
+    calls++
+    if (calls === 2) return route.fulfill({ status: 503 })
+    return route.fulfill({ json: { tupac: 1, biggie: calls === 1 ? 0 : 1 } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Vote for Tupac' }).click()
+  await page.getByRole('button', { name: 'Confirm vote' }).click()
+  const percent = page.locator('.score strong').first()
+  await expect(percent).toHaveText('100.0%')
+  expect(await percent.evaluate(el => el.textContent)).toBe('100.0%')
+  const visibility = (hidden: boolean) => page.evaluate(value => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, hidden)
+  await visibility(true)
+  await page.clock.fastForward(60000)
+  expect(calls).toBe(1)
+  await visibility(false)
+  await expect(page.getByRole('alert')).toContainText('last known')
+  await expect(percent).toHaveText('100.0%')
+  await page.clock.fastForward(21000)
+  await expect(percent).toHaveText('50.0%')
+  await expect(page.getByText('Dead even')).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})

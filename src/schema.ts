@@ -10,3 +10,8 @@ export const votes = sqliteTable('votes', {
   device: text("device"),
   referral: text("referral"),
 })
+
+export const tally = sqliteTable('tally', {
+  artist: text('artist').primaryKey(),
+  count: integer('count').notNull().default(0),
+})

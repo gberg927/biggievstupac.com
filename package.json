@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit.test.ts",
     "e2e": "playwright test",
-    "ci": "npm run lint && npm run typecheck && npm test && npm run e2e"
+    "ci": "npm run lint && npm run typecheck && npm test && npm run e2e",
+    "rebuild": "wrangler d1 execute DB --local --file scripts/rebuild.sql"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.1",

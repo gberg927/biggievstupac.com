@@ -4,6 +4,8 @@
 
 ## Decisions so far
 
+- [Global results](issues/08-results.md) use insert-triggered counters and a proportional bar beneath equal portraits.
+
 - [Permanent votes](issues/07-votes.md) use signed browser identity and recover the stored choice after submission.
 
 - [Artist panels](issues/06-panels.md) use legacy photos only in local previews.

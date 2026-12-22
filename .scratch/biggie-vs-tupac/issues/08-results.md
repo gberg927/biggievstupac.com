@@ -1,6 +1,6 @@
 # Reveal and refresh the global tally
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Blocked by: 06, 07
 
@@ -11,3 +11,7 @@ Build rebuildable counters and protected results. Verify anonymous denial, retur
 [Specification](../spec.md) · [Plan](../map.md)
 
 ## Comments
+
+## Answer
+
+Protected results use two D1 counters and a 20-second visible-tab refresh. Tests cover access, counter repair, ties, thresholds, reduced motion, failed refresh and recovery. The divider moves in a separate bar to preserve both portraits.

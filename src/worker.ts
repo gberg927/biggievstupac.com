@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
-import { votes } from './schema'
+import { votes, tally } from './schema'
 
 interface Env {
   DB: D1Database
@@ -57,8 +57,16 @@ export default {
       await db.select({ id: votes.id }).from(votes).limit(1)
       return reply({ ok: true })
     }
-    if (pathname === '/api/total') return reply({ total: await db.$count(votes) })
-    if (pathname !== '/api/vote') return reply({}, 404)
+    const counts = async () => {
+      const rows = await db.select().from(tally)
+      const count = (artist: string) => rows.find(row => row.artist === artist)?.count ?? 0
+      return { tupac: count('tupac'), biggie: count('biggie') }
+    }
+    if (pathname === '/api/total') {
+      const { tupac, biggie } = await counts()
+      return reply({ total: tupac + biggie })
+    }
+    if (pathname !== '/api/vote' && pathname !== '/api/results') return reply({}, 404)
 
     const local = env.LOCAL_PREVIEW === 'yes' && ['localhost', '127.0.0.1'].includes(hostname)
     const secret = local ? 'local-preview-only' : env.COOKIE_SECRET
@@ -70,6 +78,11 @@ export default {
     const recorded = async (id: string) => {
       const [row] = await db.select({ artist: votes.artist }).from(votes).where(eq(votes.voterId, id))
       return row?.artist ?? null
+    }
+    if (pathname === '/api/results') {
+      if (request.method !== 'GET') return reply({}, 405)
+      if (!voterId || !await recorded(voterId)) return reply({}, 403)
+      return reply(await counts())
     }
     if (request.method === 'GET') {
       if (!voterId) {

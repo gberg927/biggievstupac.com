@@ -1,3 +1,4 @@
+import { Results } from './Results'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { useEffect, useRef, useState } from 'react'
 
@@ -28,7 +29,7 @@ export function App() {
       setPick(undefined)
       setError('')
     }
-    void fetch('/api/total').then(r => r.json()).then(data =>
+    if (!data.artist) void fetch('/api/total').then(r => r.json()).then(data =>
       setTotal((data as { total: number }).total)).catch(() => setTotal(undefined))
     return data.artist
   }
@@ -87,6 +88,7 @@ export function App() {
       <h1>WHO YOU GOT?</h1>
       <p>Two legends. One vote.</p>
     </header>
+    {vote ? <Results vote={vote} animate={!!previous.current} /> : <>
     <div className="match">
       {artists.map(({ name, coast }) => {
         const selected = pick === name
@@ -100,13 +102,13 @@ export function App() {
             <button className="action" disabled={busy || siteKey === undefined || (!!siteKey && !token)} onClick={submit}>{busy ? "Checking…" : "Confirm vote"}</button>
             <button className="back" disabled={busy} ref={back} onClick={cancel}>Go back</button>
 
-          </div> : <button id={name} className="choose" disabled={!!pick || !!vote || siteKey === undefined} aria-label={'Vote for ' + name}
+          </div> : <button id={name} className="choose" disabled={!!pick || siteKey === undefined} aria-label={'Vote for ' + name}
             onClick={() => {
               previous.current = name
               setPick(name)
             }}>
             {label}
-            <span className="action">{vote ? vote === name.toLowerCase() ? 'Your pick' : '—' : 'Vote'}</span>
+            <span className="action">Vote</span>
           </button>}
         </div>
       })}
@@ -117,8 +119,8 @@ export function App() {
       onSuccess={setToken} onExpire={() => setToken('')}
       onError={() => { setToken(''); setError('Verification failed. Please reload.') }} />}
     {error && <p role="alert">{error}</p>}
-    {vote && <p role="status">Vote recorded for {vote === 'biggie' ? 'Biggie' : 'Tupac'}.</p>}
     <footer>{total === undefined ? 'Biggie vs Tupac' :
       total.toLocaleString('en-US') + (total === 1 ? ' vote cast' : ' votes cast')}</footer>
+    </>}
   </main>
 }
