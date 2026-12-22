@@ -4,6 +4,8 @@
 
 ## Decisions so far
 
+- [Sharing](issues/10-sharing.md) uses typography while approved portraits are pending. Shared paths change metadata only.
+
 - [Statistics](issues/09-stats.md) load on demand with a ten-vote group threshold and cumulative UTC snapshots.
 
 - [Global results](issues/08-results.md) use insert-triggered counters and a proportional bar beneath equal portraits.

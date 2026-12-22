@@ -25,3 +25,9 @@ Run `npm run migrate` before starting an updated local Worker. Migration 0002 ba
 Run `npm run preview:stats` and open http://localhost:8794. This separate local D1 database contains synthetic votes including nine in Canada and ten in France. Confirm a pick there and open Explore stats. Selecting a location in the map or ranking shows its breakdown once it reaches ten votes. Both the initial page and results defer the map and trend code until exploration.
 
 Statistics are a snapshot at opening. Close and reopen to update. Group totals include small samples but only the Worker can read their splits. Votes with unknown geography contribute to global history. Charts sample cumulative counts by UTC hour, including the partial current hour. Longer intervals combine hours to bound chart size. One year uses 365 days. Run `npm run rebuild` to recompute global, geographic and hourly counters in the default local database from the append-only votes.
+
+## Sharing and public content
+
+The build generates the same unselected ballot for /, /pick/tupac/ and /pick/biggie/ with distinct metadata and 1200×630 PNG cards. Share actions use the current origin so local previews stay local. Canonical and preview metadata use https://biggievstupac.com. Check crawler previews after the domain is live.
+
+Keep legacy photos confined to .preview. Issue 02 tracks approved files, usage permissions and required credits. Issue 10 remains open for their integration. The contact URL currently leads to the homepage.

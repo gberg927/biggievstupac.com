@@ -125,3 +125,25 @@ footer { padding: clamp(1rem, 3svh, 2rem); color: #ddd9d0 }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 
 .explore { display: block; margin: .45rem auto 0; text-transform: uppercase; letter-spacing: .08em; min-height: 44px; text-decoration: underline; text-underline-offset: 4px }
+
+.public-info {
+  border-top: 1px solid #383834;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1rem clamp(1rem,4vw,3rem) 3rem;
+  font-size: .95rem;
+  color: #c6c3bd;
+  line-height: 1.65;
+}
+.public-info details { border-bottom: 1px solid #363635; padding: .3rem 0 }
+.public-info summary { cursor: pointer; padding: .8rem 0; color: #faf5e9; font-weight: bold }
+.public-info details:first-child summary { font: 400 1.75rem Anton,sans-serif; text-transform: uppercase }
+.public-info p { margin: .5rem 0 1rem }
+.public-info > p { margin-top: 1.5rem }
+.public-info a,.share-options a,.share-options button { text-decoration: underline; text-underline-offset: .2em }
+.share { margin: .65rem auto 0; max-width: 34rem }
+.share-trigger { min-height: 44px; background: #f6f2e9; color: #10100f; padding: .7rem 1.5rem; text-transform: uppercase }
+.share-options { padding: 1rem; text-transform: none; letter-spacing: 0; color: #eee }
+.share-options button,.share-options a { display: inline-block; padding: .85rem .6rem }
+.summary .share-options p { font: inherit; font-size: .95rem }
+.share-options input { width: 100%; min-height: 44px; border: 1px solid #666; padding: .5rem; font-size: 1rem }

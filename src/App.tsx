@@ -1,3 +1,4 @@
+import { PublicInfo } from './PublicInfo'
 import { Results } from './Results'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { useEffect, useRef, useState } from 'react'
@@ -81,7 +82,7 @@ export function App() {
     setPick(undefined)
   }
 
-  return <main onKeyDown={event => {
+  return <><main onKeyDown={event => {
     if (event.key === 'Escape') cancel()
   }}>
     <header>
@@ -122,5 +123,5 @@ export function App() {
     <footer>{total === undefined ? 'Biggie vs Tupac' :
       total.toLocaleString('en-US') + (total === 1 ? ' vote cast' : ' votes cast')}</footer>
     </>}
-  </main>
+  </main><PublicInfo /></>
 }

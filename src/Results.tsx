@@ -1,3 +1,4 @@
+import { Share } from './SharePick'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { summarize, type Counts } from './summary'
 
@@ -109,6 +110,7 @@ export function Results({ vote, animate }: { vote: string; animate: boolean }) {
         {summary.early && <span> · Early results</span>}
       </> : !error && 'Loading results…'}
       {error && <div role="alert">{counts ? 'Showing last known results. Retrying automatically.' : error}</div>}
+      {counts && <Share vote={vote} />}
       {counts && <button className="explore" aria-expanded={expanded} aria-controls="stats"
         onClick={() => setExpanded(!expanded)}>{expanded ? 'Hide stats ↑' : 'Explore stats ↓'}</button>}
     </footer>
