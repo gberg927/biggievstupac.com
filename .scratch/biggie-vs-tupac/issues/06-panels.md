@@ -1,6 +1,6 @@
 # Build the responsive artist panels
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Blocked by: 01
 
@@ -11,3 +11,7 @@ Implement the PRD first visit and confirmation states with placeholder portraits
 [Specification](../spec.md) · [Plan](../map.md)
 
 ## Comments
+
+## Answer
+
+Tested both picks, focus restoration and cancellation at 320×568 and 1366×768. Confirmation remains a preview until issue 07.

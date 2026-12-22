@@ -4,6 +4,8 @@
 
 ## Decisions so far
 
+- [Artist panels](issues/06-panels.md) use legacy photos only in local previews.
+
 - [Foundation](issues/01-foundation.md) serves only dist and isolates preview fixtures in a second local D1 store.
 
 - [Cloudflare hosting](../../docs/adr/0001-cloudflare.md) keeps the application and data together.

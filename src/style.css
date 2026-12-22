@@ -1,2 +1,98 @@
 @import "tailwindcss" source(none);
-@source "./App.tsx";
+@import "@fontsource/anton/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+
+body { background: #10100f; color: #f6f2e9; font-family: Arial, sans-serif }
+main {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  text-align: center;
+  min-height: 100svh;
+}
+header { padding: clamp(14px, 3svh, 40px) 0 }
+h1, .artist, .versus, .confirm > p:first-child {
+  font: 400 clamp(2.5rem, min(11vw, 9svh), 7rem)/1.15 Anton, sans-serif;
+  text-transform: uppercase;
+}
+header p { color: #cecac2; margin-top: .35rem; font-size: clamp(.95rem, 1.5vw, 1.2rem) }
+.match { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); position: relative }
+.West { --accent: #c9282d; --light: #ff595d; --portrait: var(--tupac, none) }
+.East { --accent: #2455c4; --light: #719bff; --portrait: var(--biggie, none) }
+.panel {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #222;
+  border-bottom: 5px solid var(--accent);
+  transition: opacity .2s;
+}
+.panel::before, .panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.panel::before {
+  background: var(--portrait) center top / cover no-repeat;
+  filter: grayscale(1) contrast(1.15);
+  transition: transform .4s;
+}
+.panel::after {
+  background: linear-gradient(transparent 30%, #08080888 55%, #080808f7 98%);
+}
+.panel[data-muted=true] { opacity: .42 }
+button:enabled { cursor: pointer }
+.choose, .confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  padding: 2rem .35rem clamp(1rem, 4svh, 4rem);
+  min-height: 21rem;
+}
+.coast, footer, .action {
+  font: 600 clamp(.75rem, 1.1vw, 1rem)/1.4 "IBM Plex Mono", monospace;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.coast { display: flex; align-items: center; gap: .6em; text-shadow: 0 2px 4px black }
+.coast::before { content: ""; background: var(--light); width: 1.6em; height: 3px }
+.artist { font-size: clamp(2rem,min(11vw,12svh),10rem); margin: .45rem 0 1rem }
+.action {
+  background: var(--accent);
+  color: white;
+  padding: .85rem .4rem;
+  width: min(85%, 12rem);
+  min-height: 46px;
+}
+.versus {
+  pointer-events: none;
+  position: absolute;
+  top: 39%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-10deg) skew(-9deg);
+  font-size: clamp(2rem, 5vw, 5rem);
+  padding: .06em .21em;
+  background: #f6f2e9;
+  color: #10100f;
+  clip-path: polygon(0 5%,100% 0,96% 94%,3% 100%);
+}
+.confirm { background: #0009; gap: .6rem }
+.confirm > p:first-child { font-size: clamp(1.35rem, 4vw, 3.5rem) }
+.confirm .action { letter-spacing: .035em }
+.back { min-height: 44px; padding: 0 .6rem; text-decoration: underline }
+.notice { font-size: .9rem; max-width: 90% }
+button:focus-visible { outline: 3px solid white; outline-offset: 3px }
+.choose:focus-visible { outline-offset: -6px }
+footer { padding: clamp(1rem, 3svh, 2rem); color: #ddd9d0 }
+@media (hover: hover) {
+  .panel:has(.choose:enabled:hover)::before { transform: scale(1.035) }
+  .choose:enabled:hover .action, .action:enabled:hover { box-shadow: 0 0 0 2px white }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel, .panel::before { transition: none }
+  .panel:has(.choose:enabled:hover)::before { transform: none }
+}
+.East::before { background-position: center 75% }
