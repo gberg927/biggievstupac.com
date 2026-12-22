@@ -4,13 +4,15 @@
 
 ## Decisions so far
 
+- [Foundation](issues/01-foundation.md) serves only dist and isolates preview fixtures in a second local D1 store.
+
 - [Cloudflare hosting](../../docs/adr/0001-cloudflare.md) keeps the application and data together.
 - [Anonymous voting](../../docs/adr/0002-anonymous-votes.md) permits shared networks.
 - [Rebuildable results](../../docs/adr/0003-tallies.md) preserve historical reporting.
 
 ## Work queue
 
-Start with 01. Follow dependencies even when a ticket is ready for its assigned role. Human launch dependencies can proceed alongside development. Ticket 11 is the open analytics question.
+01 is complete. Follow dependencies even when a ticket is ready for its assigned role. Human launch dependencies can proceed alongside development. Ticket 11 is the open analytics question.
 
 | Ticket | Blocked by |
 | --- | --- |
