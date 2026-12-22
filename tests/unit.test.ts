@@ -84,3 +84,49 @@ test('migration counts prior votes and rebuild repairs counters without changing
     db.close()
   }
 })
+
+import { regions, series, ranges, type RangeName } from '../src/stats'
+
+test('coasts pool votes, exclude inland states and suppress small groups', () => {
+  const { groups, unknown } = regions([
+    { location: 'US-CA', tupac: 9, biggie: 0 },
+    { location: 'US-OR', tupac: 0, biggie: 1 },
+    { location: 'US-FL', tupac: 5, biggie: 5 },
+    { location: 'US-NY', tupac: 2, biggie: 0 },
+    { location: 'US-TX', tupac: 0, biggie: 30 },
+    { location: '?', tupac: 4, biggie: 7 },
+  ])
+  expect(unknown).toBe(11)
+  expect(groups.find(g => g.location === 'US-CA')).not.toHaveProperty('split')
+  expect(groups.find(g => g.location === 'West')?.split).toEqual({ tupac: 9, biggie: 1 })
+  expect(groups.find(g => g.location === 'East')?.split).toEqual({ tupac: 7, biggie: 5 })
+})
+
+test('all ranges include earlier votes and never create pre-vote shares', () => {
+  const result = series([
+    { hour: 1, firstVote: 3601, tupac: 7, biggie: 2 },
+    { hour: 10000, firstVote: 36000001, tupac: 0, biggie: 1 },
+  ], 36000003)
+  for (const r of Object.keys(ranges) as RangeName[]) {
+    expect(result[r][0]).toMatchObject({ tupac: 7, biggie: 2 })
+    expect(result[r].at(-1)).toMatchObject({ tupac: 7, biggie: 3 })
+    expect(result[r][0].time).toBeGreaterThanOrEqual(3601)
+  }
+})
+
+test('stats migration, insert triggers and fixture rebuild agree', () => {
+  const db = new DatabaseSync(':memory:')
+  try {
+    db.exec('CREATE TABLE votes (id text, voter_id text, artist text, created_at integer, country text, region text)')
+    const sql = (name: string) => readFileSync(name, 'utf8')
+    db.exec(sql('scripts/stats-fixtures.sql'))
+    db.exec(sql('drizzle/0003_statistics.sql'))
+    db.exec("INSERT INTO votes VALUES ('v','v','tupac',12345,'US','OR')")
+    const read = () => ['geography','history'].map(table => db.prepare('SELECT * FROM ' + table + ' ORDER BY 1').all())
+    const before = read()
+    expect(before[0]).toContainEqual({ location: 'US-OR', tupac: 1, biggie: 0 })
+    db.exec('DELETE FROM history; DELETE FROM geography')
+    db.exec(sql('scripts/rebuild-stats.sql'))
+    expect(read()).toEqual(before)
+  } finally { db.close() }
+})

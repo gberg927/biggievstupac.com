@@ -1,6 +1,6 @@
 # Explore geography and trends
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Blocked by: 08
 
@@ -11,3 +11,7 @@ Implement every PRD chart, ranking, comparison and table. Test 9 and 10 votes th
 [Specification](../spec.md) · [Plan](../map.md)
 
 ## Comments
+
+## Answer
+
+Added voter-only maps, rankings, local and coast comparisons, accessible tables and five cumulative ranges. Verified threshold suppression at nine and disclosure at ten through both API and browser, plus unknown locations, pooled totals and rebuilding. Run npm run preview:stats for isolated sample data.

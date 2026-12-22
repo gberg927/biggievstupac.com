@@ -4,6 +4,8 @@
 
 ## Decisions so far
 
+- [Statistics](issues/09-stats.md) load on demand with a ten-vote group threshold and cumulative UTC snapshots.
+
 - [Global results](issues/08-results.md) use insert-triggered counters and a proportional bar beneath equal portraits.
 
 - [Permanent votes](issues/07-votes.md) use signed browser identity and recover the stored choice after submission.

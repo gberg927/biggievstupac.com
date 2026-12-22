@@ -15,3 +15,4 @@ run('execute', 'DB', '--command', `INSERT OR IGNORE INTO votes
   (id, voter_id, artist, created_at) VALUES
   ('sample-1','demo-1','tupac',1700000000),
   ('sample-2','demo-2','biggie',1700000300)`)
+run('execute', 'DB', '--file', 'scripts/stats-fixtures.sql')

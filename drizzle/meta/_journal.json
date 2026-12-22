@@ -22,6 +22,13 @@
       "when": 1797956276215,
       "tag": "0002_global_tally",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797956817820,
+      "tag": "0003_statistics",
+      "breakpoints": true
     }
   ]
 }

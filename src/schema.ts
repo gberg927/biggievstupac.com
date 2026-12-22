@@ -15,3 +15,16 @@ export const tally = sqliteTable('tally', {
   artist: text('artist').primaryKey(),
   count: integer('count').notNull().default(0),
 })
+
+export const geography = sqliteTable('geography', {
+  location: text('location').primaryKey(),
+  tupac: integer('tupac').notNull(),
+  biggie: integer('biggie').notNull(),
+})
+
+export const history = sqliteTable('history', {
+  hour: integer('hour').primaryKey(),
+  firstVote: integer('first_vote').notNull(),
+  tupac: integer('tupac').notNull(),
+  biggie: integer('biggie').notNull(),
+})

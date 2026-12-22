@@ -1,0 +1,22 @@
+.stats { max-width: 960px; margin: auto; padding: 2rem 5%; text-align: left; line-height: 1.6; color: #dedad2 }
+.stats section { padding: 2rem 0; border-top: 1px solid #414141 }
+.stats h2,.stats h3 { font: 400 clamp(1.9rem, 5vw, 3.7rem)/1.2 Anton, sans-serif; text-transform: uppercase; margin-bottom: .8rem; color: #fff }
+.stats h3 { font-size: clamp(1.6rem,4vw,2.5rem) }
+.stats .local,.coast-row { margin: 1.25rem 0; font-weight: 600 }
+.stats svg { width: 100%; display: block }
+.stats section > svg { margin: 1.3rem auto; max-height: 460px }
+.stats path { cursor: pointer }
+.stats .key b:first-child { color: #ff666b }
+.stats .key b + b { color: #82adff }
+.stats summary,.stats button,.explore { cursor: pointer; padding: .8rem 0; text-decoration: underline; text-underline-offset: 4px }
+.stats table { width: 100%; font-size: .9rem; table-layout: fixed; overflow-wrap: anywhere }
+.stats th,.stats td { text-align: left; border-bottom: 1px solid #333; padding: .45rem 0 }
+.stats th:nth-child(2),.stats td:nth-child(2) { width: 21% }
+.stats .pool { height: 14px; background: #3669db; margin: .5rem 0 }
+.pool div { height: 100%; background: #ce3338 }
+.stats small { color: #b6b2ae }
+.ranges { display: flex; flex-wrap: wrap; margin-top: 1rem }
+.ranges button { padding: .75rem; text-decoration: none }
+.ranges [aria-pressed=true] { background: #f6f2e9; color: #111 }
+main:has(.stats-area) { grid-template-rows: auto minmax(22rem, 1fr) auto auto; grid-template-columns: minmax(0,1fr) }
+main:has(.stats-area) .results { min-height: 64svh }

@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { summarize, type Counts } from './summary'
+
+const Explore = lazy(() => import('./Explore'))
 
 function useResults() {
   const [counts, setCounts] = useState<Counts>()
@@ -69,7 +71,11 @@ function useReveal(ready: boolean, animate: boolean) {
 }
 
 export function Results({ vote, animate }: { vote: string; animate: boolean }) {
+  const [expanded, setExpanded] = useState(false)
   const { counts, error } = useResults()
+  useEffect(() => {
+    if (expanded) document.getElementById('stats')?.focus()
+  }, [expanded])
   const progress = useReveal(!!counts, animate)
   const summary = counts && summarize(counts)
   return <>
@@ -103,6 +109,11 @@ export function Results({ vote, animate }: { vote: string; animate: boolean }) {
         {summary.early && <span> · Early results</span>}
       </> : !error && 'Loading results…'}
       {error && <div role="alert">{counts ? 'Showing last known results. Retrying automatically.' : error}</div>}
+      {counts && <button className="explore" aria-expanded={expanded} aria-controls="stats"
+        onClick={() => setExpanded(!expanded)}>{expanded ? 'Hide stats ↑' : 'Explore stats ↓'}</button>}
     </footer>
+    {counts && expanded && <div className="stats-area" id="stats" tabIndex={-1}>
+      <Suspense fallback={<p>Loading statistics…</p>}><Explore vote={vote} /></Suspense>
+    </div>}
   </>
 }

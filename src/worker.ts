@@ -1,6 +1,7 @@
+import { regions, series } from './stats'
 import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
-import { votes, tally } from './schema'
+import { votes, tally, geography, history } from './schema'
 
 interface Env {
   DB: D1Database
@@ -66,7 +67,7 @@ export default {
       const { tupac, biggie } = await counts()
       return reply({ total: tupac + biggie })
     }
-    if (pathname !== '/api/vote' && pathname !== '/api/results') return reply({}, 404)
+    if (pathname !== '/api/vote' && pathname !== '/api/results' && pathname !== '/api/stats') return reply({}, 404)
 
     const local = env.LOCAL_PREVIEW === 'yes' && ['localhost', '127.0.0.1'].includes(hostname)
     const secret = local ? 'local-preview-only' : env.COOKIE_SECRET
@@ -78,6 +79,18 @@ export default {
     const recorded = async (id: string) => {
       const [row] = await db.select({ artist: votes.artist }).from(votes).where(eq(votes.voterId, id))
       return row?.artist ?? null
+    }
+    if (pathname === '/api/stats') {
+      if (request.method !== 'GET') return reply({}, 405)
+      if (!voterId) return reply({}, 403)
+      const [voter] = await db.select({ country: votes.country, region: votes.region })
+        .from(votes).where(eq(votes.voterId, voterId))
+      if (!voter) return reply({}, 403)
+      const [areas, hours] = await db.batch([
+        db.select().from(geography), db.select().from(history).orderBy(history.hour),
+      ])
+      const local = voter.country === 'US' && voter.region ? 'US-' + voter.region : voter.country
+      return reply({ ...regions(areas), local, series: series(hours, Math.floor(Date.now() / 1000)) })
     }
     if (pathname === '/api/results') {
       if (request.method !== 'GET') return reply({}, 405)
