@@ -4,6 +4,8 @@
 
 ## Decisions so far
 
+- [Engagement research](issues/11-metrics.md) recommends Web Analytics for traffic and separate per-load action counters. Already-voted loads cannot establish returning people. [Evidence](analytics-sources.md).
+
 - [Sharing](issues/10-sharing.md) uses typography while approved portraits are pending. Shared paths change metadata only.
 
 - [Statistics](issues/09-stats.md) load on demand with a ten-vote group threshold and cumulative UTC snapshots.
@@ -22,7 +24,7 @@
 
 ## Work queue
 
-01 is complete. Follow dependencies even when a ticket is ready for its assigned role. Human launch dependencies can proceed alongside development. Ticket 11 is the open analytics question.
+01 is complete. Follow dependencies even when a ticket is ready for its assigned role. Human launch dependencies can proceed alongside development. Ticket 11 documents the proposed measurement contract for ticket 12.
 
 | Ticket | Blocked by |
 | --- | --- |
