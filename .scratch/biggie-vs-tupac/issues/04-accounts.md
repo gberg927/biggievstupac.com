@@ -11,3 +11,5 @@ Connect GitHub and Cloudflare, approve least-privilege deployment access and des
 [Specification](../spec.md) · [Plan](../map.md)
 
 ## Comments
+
+Owner designated in ignored local settings. Wrangler login succeeded. Keep changes local per owner request. Repository integration, deployment permissions and live Access policy remain pending.

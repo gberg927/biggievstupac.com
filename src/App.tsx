@@ -1,3 +1,4 @@
+import { measure, startMeasurement } from './events'
 import { PublicInfo } from './PublicInfo'
 import { Results } from './Results'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
@@ -20,10 +21,13 @@ export function App() {
   const previous = useRef<string>("")
   const back = useRef<HTMLButtonElement>(null)
 
-  async function refresh() {
+  async function refresh(afterSubmit = false) {
     const response = await fetch('/api/vote', { signal: AbortSignal.timeout(12000) })
     if (!response.ok) throw Error()
-    const data = await response.json() as { artist: string | null; siteKey: string | null }
+    const data = await response.json() as { artist: string | null; siteKey: string | null; metrics?: boolean }
+    startMeasurement(data.metrics === true)
+    if (!afterSubmit) measure(data.artist ? 'return' : 'ballot')
+    else if (data.artist) measure('confirmed')
     setSiteKey(data.siteKey)
     if (data.artist) {
       setVote(data.artist)
@@ -36,7 +40,7 @@ export function App() {
   }
 
   useEffect(() => {
-    const start = navigator.locks ? navigator.locks.request('vote-session', refresh) : refresh()
+    const start = navigator.locks ? navigator.locks.request('vote-session', () => refresh()) : refresh()
     start.catch(() => setError('Voting unavailable. Reload to retry.'))
   }, [])
 
@@ -57,7 +61,7 @@ export function App() {
       message = 'Connection lost. Check your vote before retrying.'
     }
     try {
-      if (!await refresh()) {
+      if (!await refresh(true)) {
         setError(message)
         setToken('')
         challenge.current?.reset()

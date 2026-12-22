@@ -4,6 +4,8 @@
 
 ## Decisions so far
 
+- [Owner report](issues/12-admin.md) is implemented locally. Deployment, Access and live metrics remain pending. [Setup and checks](../../docs/reporting.md).
+
 - [Engagement research](issues/11-metrics.md) recommends Web Analytics for traffic and separate per-load action counters. Already-voted loads cannot establish returning people. [Evidence](analytics-sources.md).
 
 - [Sharing](issues/10-sharing.md) uses typography while approved portraits are pending. Shared paths change metadata only.

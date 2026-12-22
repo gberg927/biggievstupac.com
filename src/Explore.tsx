@@ -1,3 +1,4 @@
+import { measure } from './events'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { geoEqualEarth, geoPath } from 'd3-geo'
 import { feature } from 'topojson-client'
@@ -82,6 +83,9 @@ export default function Explore({ vote }: { vote: string }) {
     }).catch(() => fail(true))
     return () => controller.abort()
   }, [])
+  useEffect(() => {
+    if (data) measure('explore')
+  }, [data])
   if (!data) return <p role="status">{failed ? 'Could not load statistics. Close and reopen to retry.' : 'Loading statistics…'}</p>
   const local = data.groups.find(g => g.location === data.local)
   return <article className="stats">

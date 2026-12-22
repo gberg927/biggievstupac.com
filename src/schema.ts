@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
 export const votes = sqliteTable('votes', {
   id: text('id').primaryKey(),
@@ -9,7 +9,7 @@ export const votes = sqliteTable('votes', {
   region: text("region"),
   device: text("device"),
   referral: text("referral"),
-})
+}, table => [index('votes_created_at').on(table.createdAt)])
 
 export const tally = sqliteTable('tally', {
   artist: text('artist').primaryKey(),

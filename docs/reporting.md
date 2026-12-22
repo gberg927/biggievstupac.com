@@ -1,0 +1,37 @@
+# Owner reporting
+
+## Local review
+
+Run `npm run preview:admin` and open http://127.0.0.1:8795. The demo serves fixed sample values on loopback. It cannot query any database. The Worker has no local owner bypass. The owner address belongs in the ignored .dev.vars file and in the eventual Worker secret store.
+
+Run `npm run ci` for the signed-token tests, query-only SQLite checks and browser tests. The test suite mocks the Access key endpoint and Analytics Engine responses. The isolated browser database lives under .wrangler/tests, separate from .wrangler/preview and .wrangler/state.
+
+## Account and preview setup still required
+
+1. Grant the GitHub integration access only to the intended repository. Use a protected deployment environment with separate preview credentials. The checked-in pull request workflow runs checks only and receives no deployment secrets.
+2. Provision a distinct Worker and empty D1 database per trusted PR. Bind DB to that database and run migrations there before publishing dist. Never publish .preview or supply production bindings to a preview. Use separate Turnstile keys and cookie secrets. Do not set LOCAL_PREVIEW remotely.
+3. Restrict preview hosts with Cloudflare Access. Both admin routes must deny even a signed production token on every preview origin. Verify that a preview vote changes only its own tally. Remove the temporary database and Worker when the PR closes. Gate the main deployment on launch approval.
+4. For the production hostname biggievstupac.com protect /admin, /admin/ and /api/admin with a single Access application allowing only the designated owner. Configure ACCESS_TEAM with the team slug, ACCESS_AUD with the application audience and OWNER_EMAIL as a secret. The Worker checks the exact HTTPS origin, [signed Access assertion](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/), expiration, issuer, audience and email before any report query. Disable alternate Worker URLs for production. Bypass caching on both routes.
+5. Test with the owner and with an unrelated identity through the actual Access login. Verify direct API rejection, no-store headers, no mutation controls and a 405 for authenticated POSTs. Revoke access at both the Access policy and owner setting when the owner changes.
+
+## Optional metrics
+
+Use Cloudflare Web Analytics separately for visits and performance. Review its path collection for the personalized share pages before turning it on. The report links to Cloudflare for this data. It counts document loads, including abandoned ballots, independently of the Web Analytics beacon.
+
+To enable engagement collection in a deployment configuration, add the following Analytics Engine binding and append the limiter alongside VOTE_LIMIT. Use a distinct namespace ID for each environment. Keep preview datasets separate from production and never assign production read credentials to previews.
+
+```json
+{
+  "analytics_engine_datasets": [
+    { "binding": "EVENTS", "dataset": "poll_engagement" }
+  ],
+  "ratelimits": [
+    { "name": "VOTE_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
+    { "name": "EVENT_LIMIT", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
+  ]
+}
+```
+
+Set ANALYTICS_ACCOUNT to the production account ID and ANALYTICS_TOKEN to a server-only token with Account Analytics Read for that account. The [Analytics Engine SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/) query uses weighted counts. Report reads are on demand. Missing bindings or failed reads leave engagement unavailable. D1 totals remain usable.
+
+Each browser milestone sends one fixed code per document without credentials or referrer. Network throttling is temporary. Keep request headers and IPs out of logs and datasets. Rate-limit and challenge failures are signals, not confirmed bots. See [metric definitions and sampling limits](../.scratch/biggie-vs-tupac/issues/11-metrics.md). Check the preview events and request budget before enabling production.

@@ -1,0 +1,1 @@
+CREATE INDEX `votes_created_at` ON `votes` (`created_at`);

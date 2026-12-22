@@ -11,12 +11,13 @@
     "dev": "npm run build && tsx scripts/preview.ts && npm run migrate && wrangler dev --local --var LOCAL_PREVIEW:yes --assets .preview",
     "lint": "eslint src scripts tests *.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests/unit.test.ts",
+    "test": "vitest run tests/unit.test.ts tests/admin.test.ts",
     "e2e": "playwright test",
     "ci": "npm run lint && npm run typecheck && npm test && npm run e2e",
     "rebuild": "npm run rebuild:total && wrangler d1 execute DB --local --file scripts/rebuild-stats.sql",
     "rebuild:total": "wrangler d1 execute DB --local --file scripts/rebuild.sql",
-    "preview:stats": "npm run build && tsx scripts/preview.ts && npm run fixtures:preview && wrangler dev --local --var LOCAL_PREVIEW:yes --assets .preview --persist-to .wrangler/preview --port 8794"
+    "preview:stats": "npm run build && tsx scripts/preview.ts && npm run fixtures:preview && wrangler dev --local --var LOCAL_PREVIEW:yes --assets .preview --persist-to .wrangler/preview --port 8794",
+    "preview:admin": "tsx scripts/dashboard-demo.ts"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.1",
@@ -25,6 +26,7 @@
     "d3-geo": "^3.1.2",
     "drizzle-orm": "^0.45.4",
     "i18n-iso-countries": "^7.14.0",
+    "jose": "^6.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.11.3",

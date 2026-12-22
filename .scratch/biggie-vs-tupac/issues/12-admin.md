@@ -11,3 +11,5 @@ Implement agreed metrics and dashboard panels from the PRD. Verify non-voter mea
 [Specification](../spec.md) · [Plan](../map.md)
 
 ## Comments
+
+Local implementation complete. Verified read-only queries against SQLite, signed owner and rejection cases with test keys, blocked preview routes, per-load non-voter and voter event coverage, and an isolated sample UI at 360px and 1200px. Cloudflare Web Analytics traffic and infrastructure details link out to Cloudflare. Analytics ingestion is off by default. Live Access and Analytics Engine validation remain pending 04 and 05. See [reporting setup](../../../docs/reporting.md).

@@ -1,3 +1,4 @@
+import { measure } from './events'
 import { useState } from 'react'
 import { cards } from './share'
 
@@ -11,6 +12,7 @@ export function Share({ vote }: { vote: string }) {
   async function share() {
     setMessage('')
     if (open) return setOpen(false)
+    measure('share')
     if (navigator.share) {
       try {
         await navigator.share({ text: card.text, url })

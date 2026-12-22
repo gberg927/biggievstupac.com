@@ -1,3 +1,4 @@
+import { measure } from './events'
 import { Share } from './SharePick'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { summarize, type Counts } from './summary'
@@ -34,6 +35,7 @@ function useResults() {
         if (![data.tupac, data.biggie].every(n => Number.isSafeInteger(n) && n >= 0)) throw Error()
         if (controller.signal.aborted) return
         setCounts(data)
+        measure('results')
         setError('')
       } catch {
         if (!controller.signal.aborted) setError('Results unavailable. Retrying automatically.')

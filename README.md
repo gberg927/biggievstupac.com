@@ -31,3 +31,7 @@ Statistics are a snapshot at opening. Close and reopen to update. Group totals i
 The build generates the same unselected ballot for /, /pick/tupac/ and /pick/biggie/ with distinct metadata and 1200×630 PNG cards. Share actions use the current origin so local previews stay local. Canonical and preview metadata use https://biggievstupac.com. Check crawler previews after the domain is live.
 
 Keep legacy photos confined to .preview. Issue 02 tracks approved files, usage permissions and required credits. Issue 10 remains open for their integration. The contact URL currently leads to the homepage.
+
+## Read-only reporting
+
+Run `npm run preview:admin` for the [sample dashboard](http://127.0.0.1:8795). See [reporting setup](docs/reporting.md) for the deployment gates, owner policy, optional analytics bindings and test procedure.

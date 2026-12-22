@@ -1,9 +1,11 @@
+import { admin, type AdminEnv } from './admin'
+import { collect, record } from './reporting'
 import { regions, series } from './stats'
 import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/d1'
 import { votes, tally, geography, history } from './schema'
 
-interface Env {
+interface Env extends AdminEnv {
   DB: D1Database
   VOTE_LIMIT: RateLimit
   COOKIE_SECRET: string
@@ -50,6 +52,9 @@ export async function verify(token: unknown, secret: string, hostname: string) {
 
 export default {
   async fetch(request: Request, env: Env) {
+    const route = new URL(request.url).pathname
+    if (route === '/admin' || route === '/admin/' || route === '/api/admin') return admin(request, env)
+    if (route === '/api/engagement') return collect(request, env)
     const db = drizzle(env.DB)
     const { pathname, hostname, origin, protocol } = new URL(request.url)
     const headers = new Headers({ 'Cache-Control': 'private, no-store' })
@@ -103,19 +108,26 @@ export default {
         headers.set('Set-Cookie', 'voter=' + id + '.' + await sign(key, id) +
           '; HttpOnly; SameSite=Lax; Path=/; Max-Age=34560000' + (local ? '' : '; Secure'))
       }
-      return reply({ artist: voterId ? await recorded(voterId) : null, siteKey: local ? null : env.TURNSTILE_SITE_KEY })
+      return reply({ artist: voterId ? await recorded(voterId) : null, metrics: !!env.EVENTS && !!env.EVENT_LIMIT, siteKey: local ? null : env.TURNSTILE_SITE_KEY })
     }
     if (request.method !== 'POST') return reply({}, 405)
     if (!voterId || request.headers.get('Origin') !== origin) return reply({}, 403)
     if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') return reply({}, 415)
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown'
     const limit = await env.VOTE_LIMIT.limit({ key: await sign(key, 'network:' + ip) })
-    if (!limit.success) return reply({}, 429)
+    if (!limit.success) {
+      record(env, 'limited')
+      return reply({}, 429)
+    }
     const body = await request.json().catch(() => null) as {artist?: string; token?: string; referral?: string} | null
     if (body?.artist !== 'biggie' && body?.artist !== 'tupac') return reply({}, 400)
     const prior = await recorded(voterId)
-    if (prior) return reply({ artist: prior })
+    if (prior) {
+      record(env, 'repeat')
+      return reply({ artist: prior })
+    }
     if (!(local ? body.token === 'preview' : await verify(body.token, env.TURNSTILE_SECRET, hostname))) {
+      record(env, 'challenge_failed')
       return reply({}, 403)
     }
     await db.insert(votes).values({
