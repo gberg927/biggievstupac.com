@@ -11,3 +11,5 @@ Verify ownership or arrange acquisition of biggievstupac.com and document DNS co
 [Specification](../spec.md) · [Plan](../map.md)
 
 ## Comments
+
+Cloudflare returned active status for biggievstupac.com under the connected account. No DNS records were modified. Registrar ownership and DNS write access were not tested.

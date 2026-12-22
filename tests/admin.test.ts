@@ -1,3 +1,4 @@
+import preview from "../src/preview"
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { expect, test, vi } from 'vitest'
@@ -45,6 +46,20 @@ test('owner reads aggregates only, with signed Access identity on the configured
       expect((await get(path,valid,'GET','https://pr-14.workers.dev')).status).toBe(403)
       expect((await get(path,valid,'POST')).status).toBe(405)
     }
+    const previewEnv = {
+      ...env, PREVIEW_HOST: 'bvt-pr-1.example.workers.dev',
+      ASSETS: { fetch: async () => new Response('private asset') } as unknown as Fetcher,
+      COOKIE_SECRET:'test', TURNSTILE_SECRET:'test', TURNSTILE_SITE_KEY:'test',
+      VOTE_LIMIT: { limit: async () => ({success:true}) },
+    }
+    const previewGet = (path: string, jwt: string) => preview.fetch(new Request(
+      'https://' + previewEnv.PREVIEW_HOST + path, { headers:{ 'Cf-Access-Jwt-Assertion':jwt } }), previewEnv)
+    expect((await previewGet('/assets/site.js','')).status).toBe(403)
+    expect((await previewGet('/',await token('other@example.test'))).status).toBe(403)
+    expect((await previewGet('/api/total','')).status).toBe(403)
+    expect((await previewGet('/admin',valid)).status).toBe(403)
+    expect((await previewGet('/api/admin',valid)).status).toBe(403)
+    expect(await (await previewGet('/',valid)).text()).toBe('private asset')
     const api = await get('/api/admin',valid)
     expect(api.headers.get('cache-control')).toContain('no-store')
     expect(await api.json()).toMatchObject({ total:65, recent:10, events:null })

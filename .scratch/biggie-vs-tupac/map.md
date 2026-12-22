@@ -4,6 +4,8 @@
 
 ## Decisions so far
 
+- [Preview workflow](issues/05-previews.md) is gated on a protected environment. Local isolation tests passed. Account setup and hosted validation remain open.
+
 - [Owner report](issues/12-admin.md) is implemented locally. Deployment, Access and live metrics remain pending. [Setup and checks](../../docs/reporting.md).
 
 - [Engagement research](issues/11-metrics.md) recommends Web Analytics for traffic and separate per-load action counters. Already-voted loads cannot establish returning people. [Evidence](analytics-sources.md).

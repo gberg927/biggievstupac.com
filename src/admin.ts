@@ -11,7 +11,7 @@ interface Access {
 
 const issuers = new Map<string, ReturnType<typeof createRemoteJWKSet>>()
 
-async function owner(request: Request, env: Access) {
+export async function owner(request: Request, env: Access) {
   const token = request.headers.get('Cf-Access-Jwt-Assertion')
   const { ACCESS_TEAM: team, ACCESS_AUD: audience, OWNER_EMAIL: owner } = env
   if (!token || !team || !audience || !owner || !/^[a-z0-9-]+$/.test(team)) return false
