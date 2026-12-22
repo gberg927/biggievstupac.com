@@ -9,3 +9,9 @@ Optional sample votes use `npm run fixtures:local` or `npm run fixtures:preview`
 For CI install Chromium with `npx playwright install --with-deps chromium` and run `npm run ci` with port 8791 free. Playwright builds and starts the Worker automatically.
 
 See the [requirements](PRD.md) and [issue queue](.scratch/biggie-vs-tupac/map.md).
+
+## Voting
+
+Run npm run dev for local D1 voting. The CLI supplies LOCAL_PREVIEW=yes for localhost and 127.0.0.1 only. This uses a local signing key and simulated challenge. Playwright writes to .wrangler/tests.
+
+Before remote use, bind the migrated D1 database, set a separate random COOKIE_SECRET and TURNSTILE_SECRET as Worker secrets per environment and supply TURNSTILE_SITE_KEY for the allowed hostname. Keep LOCAL_PREVIEW unset. Verify a real challenge over HTTPS. Rotating COOKIE_SECRET invalidates existing voter recognition. The rate limiter allows 30 submissions per minute per network key, shared by browsers on that network.

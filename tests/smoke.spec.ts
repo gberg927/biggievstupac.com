@@ -32,9 +32,20 @@ for (const [name, width, height] of [['Tupac', 320, 568], ['Biggie', 1366, 768]]
     await page.keyboard.press('Escape')
     await expect(choice).toBeFocused()
     await choice.click()
-    await page.getByRole('button', { name: 'Confirm vote' }).click()
-    await expect(page.getByRole('status')).toContainText('No vote recorded')
     await back.click()
     await expect(choice).toBeFocused()
+    await choice.click()
+    if (name === 'Biggie') {
+      await page.route('**/api/vote', async route => {
+        if (route.request().method() === 'GET') return route.continue()
+        await route.fetch()
+        await route.abort()
+      })
+    }
+    await page.getByRole('button', { name: 'Confirm vote' }).click()
+    await expect(page.getByRole('status')).toContainText('Vote recorded for ' + name)
+    await page.reload()
+    await expect(page.getByRole('status')).toContainText('Vote recorded for ' + name)
+    await expect(choice).toBeDisabled()
   })
 }

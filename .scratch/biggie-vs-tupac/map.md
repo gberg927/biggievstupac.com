@@ -4,6 +4,8 @@
 
 ## Decisions so far
 
+- [Permanent votes](issues/07-votes.md) use signed browser identity and recover the stored choice after submission.
+
 - [Artist panels](issues/06-panels.md) use legacy photos only in local previews.
 
 - [Foundation](issues/01-foundation.md) serves only dist and isolates preview fixtures in a second local D1 store.

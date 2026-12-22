@@ -1,3 +1,4 @@
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { useEffect, useRef, useState } from 'react'
 
 const artists = [
@@ -8,14 +9,64 @@ const artists = [
 export function App() {
   const [pick, setPick] = useState<string>()
   const [total, setTotal] = useState<number>()
-  const [preview, setPreview] = useState(false)
+  const [vote, setVote] = useState<string>()
+  const [siteKey, setSiteKey] = useState<string | null>()
+  const [token, setToken] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const challenge = useRef<TurnstileInstance>(null)
   const previous = useRef<string>("")
   const back = useRef<HTMLButtonElement>(null)
 
+  async function refresh() {
+    const response = await fetch('/api/vote', { signal: AbortSignal.timeout(12000) })
+    if (!response.ok) throw Error()
+    const data = await response.json() as { artist: string | null; siteKey: string | null }
+    setSiteKey(data.siteKey)
+    if (data.artist) {
+      setVote(data.artist)
+      setPick(undefined)
+      setError('')
+    }
+    void fetch('/api/total').then(r => r.json()).then(data =>
+      setTotal((data as { total: number }).total)).catch(() => setTotal(undefined))
+    return data.artist
+  }
+
   useEffect(() => {
-    fetch('/api/total').then(response => response.json())
-      .then(data => {        if (data && typeof data === 'object' && 'total' in data && typeof data.total === 'number') {          setTotal(data.total)        }      }).catch(() => setTotal(undefined))
+    const start = navigator.locks ? navigator.locks.request('vote-session', refresh) : refresh()
+    start.catch(() => setError('Voting unavailable. Reload to retry.'))
   }, [])
+
+  async function submit() {
+    if (!pick || busy) return
+    setBusy(true)
+    setError('')
+    let message = 'Could not verify your vote. Check cookies and retry.'
+    try {
+      const response = await fetch('/api/vote', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ artist: pick.toLowerCase(), token: siteKey ? token : 'preview',
+          referral: document.referrer ? new URL(document.referrer).origin : null }),
+        signal: AbortSignal.timeout(12000),
+      })
+      if (response.status === 429) message = 'Too many attempts. Wait a minute and retry.'
+    } catch {
+      message = 'Connection lost. Check your vote before retrying.'
+    }
+    try {
+      if (!await refresh()) {
+        setError(message)
+        setToken('')
+        challenge.current?.reset()
+      }
+    } catch {
+      setError('Vote status unknown. Reload to check before retrying.')
+      setSiteKey(undefined)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   useEffect(() => {
     if (pick) back.current?.focus({ preventScroll: true })
@@ -23,7 +74,9 @@ export function App() {
   }, [pick])
 
   function cancel() {
-    setPreview(false)
+    if (busy || siteKey === undefined) return
+    setToken('')
+    setError('')
     setPick(undefined)
   }
 
@@ -44,21 +97,27 @@ export function App() {
         return <div key={name} className={'panel ' + coast} data-muted={!!pick && !selected}>
           {selected ? <div className="confirm" role="group" aria-label={'You picked ' + name}>
             <p>You picked {name}.</p>
-            <button className="action" disabled={preview} onClick={() => setPreview(true)}>Confirm vote</button>
-            <button className="back" ref={back} onClick={cancel}>Go back</button>
-            {preview && <p className="notice" role="status">Preview only. No vote recorded.</p>}
-          </div> : <button id={name} className="choose" disabled={!!pick} aria-label={'Vote for ' + name}
+            <button className="action" disabled={busy || siteKey === undefined || (!!siteKey && !token)} onClick={submit}>{busy ? "Checking…" : "Confirm vote"}</button>
+            <button className="back" disabled={busy} ref={back} onClick={cancel}>Go back</button>
+
+          </div> : <button id={name} className="choose" disabled={!!pick || !!vote || siteKey === undefined} aria-label={'Vote for ' + name}
             onClick={() => {
               previous.current = name
               setPick(name)
             }}>
             {label}
-            <span className="action">Vote</span>
+            <span className="action">{vote ? vote === name.toLowerCase() ? 'Your pick' : '—' : 'Vote'}</span>
           </button>}
         </div>
       })}
       <span className="versus" aria-hidden="true">VS</span>
     </div>
+    {pick && siteKey && <Turnstile ref={challenge} siteKey={siteKey}
+      options={{ action: 'vote', appearance: 'interaction-only' }}
+      onSuccess={setToken} onExpire={() => setToken('')}
+      onError={() => { setToken(''); setError('Verification failed. Please reload.') }} />}
+    {error && <p role="alert">{error}</p>}
+    {vote && <p role="status">Vote recorded for {vote === 'biggie' ? 'Biggie' : 'Tupac'}.</p>}
     <footer>{total === undefined ? 'Biggie vs Tupac' :
       total.toLocaleString('en-US') + (total === 1 ? ' vote cast' : ' votes cast')}</footer>
   </main>

@@ -1,0 +1,21 @@
+import { expect, test } from '@playwright/test'
+
+test('conflicting votes, retries, invalid cookies', async ({ request, baseURL }) => {
+  const headers = { Origin: baseURL! }
+  const post = (artist: string, token = 'preview') => request.post('/api/vote', { headers, data: { artist, token } })
+  expect((await post('biggie')).status()).toBe(403)
+  const session = await request.get('/api/vote')
+  expect(session.headers()['set-cookie']).toContain('HttpOnly')
+  expect((await post('biggie', 'bad')).status()).toBe(403)
+  expect((await post('other')).status()).toBe(400)
+  const total = async () => (await (await request.get('/api/total')).json()).total
+  const before = await total()
+  const results = await Promise.all(['biggie','tupac'].map(async a => (await (await post(a)).json()).artist))
+  expect(['biggie','tupac']).toContain(results[0])
+  expect(results[1]).toBe(results[0])
+  expect((await (await post('biggie')).json()).artist).toBe(results[0])
+  expect(await total()).toBe(before + 1)
+  const bad = await request.post('/api/vote', { headers: { ...headers, Cookie: 'voter=invalid' },
+    data: { artist: 'biggie', token: 'preview' } })
+  expect(bad.status()).toBe(403)
+})

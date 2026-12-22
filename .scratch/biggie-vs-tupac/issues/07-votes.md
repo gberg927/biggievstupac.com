@@ -1,6 +1,6 @@
 # Record one permanent vote
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Blocked by: 01
 
@@ -11,3 +11,7 @@ Create the vote schema and Worker endpoints. Verify cookies, Turnstile and rate 
 [Specification](../spec.md) · [Plan](../map.md)
 
 ## Comments
+
+## Answer
+
+GET /api/vote establishes identity. POST records the first choice. Tests cover same-network browsers, competing requests, lost responses, metadata, cookies, rate limiting and mocked Turnstile. Live verification requires remote credentials.
