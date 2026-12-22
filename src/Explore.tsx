@@ -6,7 +6,7 @@ import type { GeometryCollection, Topology } from 'topojson-specification'
 import us from 'us-atlas/states-albers-10m.json'
 import world from 'world-atlas/countries-110m.json'
 import codes from 'i18n-iso-countries/codes.json'
-import mapLicense from 'world-atlas/LICENSE?raw'
+import mapLicense from './map-license.json'
 import { coasts, type Stats, type Group } from './stats'
 import './stats.css'
 

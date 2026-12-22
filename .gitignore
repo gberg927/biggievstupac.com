@@ -6,3 +6,11 @@ dist/
 test-results/
 playwright-report/
 .preview/
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+public/share-*.png
+public/vs-*.png
+public/robots.txt
+public/sitemap.xml

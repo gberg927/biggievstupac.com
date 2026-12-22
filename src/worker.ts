@@ -111,7 +111,10 @@ export default {
       return reply({ artist: voterId ? await recorded(voterId) : null, metrics: !!env.EVENTS && !!env.EVENT_LIMIT, siteKey: local ? null : env.TURNSTILE_SITE_KEY })
     }
     if (request.method !== 'POST') return reply({}, 405)
-    if (!voterId || request.headers.get('Origin') !== origin) return reply({}, 403)
+    const source = request.headers.get('Origin')
+    // Next dev proxies requests to the loopback-only Wrangler API.
+    const nextDev = local && origin === 'http://127.0.0.1:8787' && source === 'http://127.0.0.1:3000'
+    if (!voterId || (source !== origin && !nextDev)) return reply({}, 403)
     if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') return reply({}, 415)
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown'
     const limit = await env.VOTE_LIMIT.limit({ key: await sign(key, 'network:' + ip) })

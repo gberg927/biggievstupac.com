@@ -4,9 +4,16 @@ import sharp from 'sharp'
 
 for (const [key, card] of Object.entries(cards)) {
   test(key + ' card and public ballot', async ({page, request}) => {
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    page.on('console', message => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
     const response = await page.goto(card.path)
     const html = await response!.text()
     expect(html).toContain('The Rivalry')
+    expect(html).toContain('rel="canonical" href="' + site + '/"')
+    expect(html).toContain('property="og:title" content="' + card.text + '"')
     expect(html).toContain('Methodology')
     expect(html).not.toContain('Vote recorded for')
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', card.text)
@@ -19,6 +26,7 @@ for (const [key, card] of Object.entries(cards)) {
     await expect(page.getByRole('button', {name:'Vote for Biggie'})).toBeEnabled()
     await expect(page.getByText('Confirm vote')).toHaveCount(0)
     await expect(page.locator('.results')).toHaveCount(0)
+    expect(errors).toEqual([])
     const info = page.getByRole('contentinfo')
     for (const link of ['The Rivalry','About','Methodology','Privacy','Terms of use','Photography credits']) {
       const summary = info.getByText(link, {exact:true})

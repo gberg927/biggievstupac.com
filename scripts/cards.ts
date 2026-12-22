@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { site } from '../src/share'
 import sharp from 'sharp'
 import opentype from 'opentype.js'
 
@@ -29,7 +31,7 @@ export async function renderArtwork() {
   const icon = svg(512,512,`<rect width="512" height="512" fill="${blue}"/>
     <path d="M0 0H310L202 512H0Z" fill="${red}"/>${mark(256,256,374)}`)
   for (const size of [32,180,192,512]) {
-    await sharp(icon).resize(size).png().toFile('dist/vs-' + size + '.png')
+    await sharp(icon).resize(size).png().toFile('public/vs-' + size + '.png')
   }
   for (const pick of ['neutral','biggie','tupac']) {
     const headline = pick === 'neutral' ? 'TWO LEGENDS. ONE VOTE.' : 'I PICKED ' + pick.toUpperCase() + '.'
@@ -43,6 +45,11 @@ export async function renderArtwork() {
       ${line(headline,600,232,990,60)}
       ${line('WHO YOU GOT?',600,377,1060,176)}
       ${line('BIGGIEVSTUPAC.COM',600,562,550,46)}`)
-    await sharp(art).png().toFile('dist/share-' + pick + '.png')
+    await sharp(art).png().toFile('public/share-' + pick + '.png')
   }
 }
+
+mkdirSync('public', { recursive: true })
+await renderArtwork()
+writeFileSync('public/robots.txt', 'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ' + site + '/sitemap.xml\n')
+writeFileSync('public/sitemap.xml', `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site}/</loc></url></urlset>`)

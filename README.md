@@ -1,6 +1,8 @@
 # Biggie vs Tupac
 
-Use Node 24 and npm. Run `npm ci`, then `npm run dev` to build the static page, migrate local D1 and serve http://127.0.0.1:8787. Restart after frontend edits. Local development serves .preview with temporary legacy portraits. Production builds use dist and exclude those portraits pending licensing. The PHP tree is historical.
+Use Node 24 and npm. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:3000. Next.js provides Fast Refresh and proxies /api to local Wrangler on port 8787. Leave both ports free. The Worker and D1 remain in use through the frontend migration. The PHP tree is historical.
+
+`npm run build` generates artwork in public and exports the App Router pages into dist. Development and production exclude legacy portraits. For a local-only preview with temporary portraits run `npm run preview:local` instead on port 8787.
 
 Run `npm run generate` after editing src/schema.ts and review the generated migration before applying it with `npm run migrate`.
 

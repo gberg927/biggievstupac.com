@@ -5,13 +5,25 @@ test('only voters can explore statistics and small groups stay private', async (
   await page.setViewportSize({width: 375, height: 812})
   const request = page.context().request
   expect((await request.get('/api/stats')).status()).toBe(403)
+  const scripts: Promise<string>[] = []
+  page.on('response', response => {
+    if (response.request().resourceType() === 'script') scripts.push(response.text())
+  })
   await page.goto('/')
   const choice = page.getByRole('button', { name: 'Vote for Biggie' })
   await expect(choice).toBeEnabled()
   expect((await request.get('/api/stats')).status()).toBe(403)
   await choice.click()
   await page.getByRole('button', { name: 'Confirm vote' }).click()
-  await page.getByRole('button', { name: /Explore stats/ }).click()
+  const explore = page.getByRole('button', { name: /Explore stats/ })
+  await expect(explore).toBeVisible()
+  const before = (await Promise.all(scripts)).join('')
+  expect(before).not.toMatch(/Map license|Vote share over time/)
+  await explore.click()
+  await expect(page.getByText('Vote share over time')).toBeVisible()
+  const after = (await Promise.all(scripts)).join('')
+  expect(after).toContain('Map license')
+  expect(after).toContain('Vote share over time')
   const response = await request.get('/api/stats')
   expect(response.headers()['cache-control']).toContain('no-store')
   const stats = await response.json() as Stats

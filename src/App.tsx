@@ -1,3 +1,5 @@
+'use client'
+
 import { measure, startMeasurement } from './events'
 import { PublicInfo } from './PublicInfo'
 import { Results } from './Results'

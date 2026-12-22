@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { expect, test } from 'vitest'
 
-test.each([
+test.each<[NodeJS.ProcessEnv['NODE_ENV'], string, string | undefined]>([
   ['development', 'production', undefined],
   ['production', 'local', undefined],
   ['development', 'preview', '--remote'],
