@@ -10,7 +10,9 @@
 - [04 PostgreSQL](issues/04-database.md) passed local integration and repair tests.
 - [05 Next.js API](issues/05-api.md) passed local checks. Verify pooled Neon connectivity during the isolated pilot.
 
-- [06 Owner reporting](issues/06-reporting.md) passed local checks. Next up is 07, protected Vercel previews.
+- [06 Owner reporting](issues/06-reporting.md) passed local checks. Preview admin routes remain denied.
+
+- [07 Private pilot](issues/07-preview.md) verified HTTPS voting and database isolation. Keep production on hold pending release gates, access verification and usage review.
 
 ## Work queue
 
