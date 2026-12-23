@@ -28,7 +28,7 @@ export async function statistics(voter: {country: string | null; region: string 
 }
 
 // One atomic limit across processes. Expired windows are pruned on subsequent requests.
-export async function allowAttempt(db: ReturnType<typeof database>, key: string, minute: number) {
+export async function allowAttempt(db: ReturnType<typeof database>, key: string, minute: number, limit = 30) {
   const rows = await db.execute(sql`
     WITH expired AS (
       DELETE FROM vote_limits WHERE "window" < now() - interval '2 minutes'
@@ -36,7 +36,7 @@ export async function allowAttempt(db: ReturnType<typeof database>, key: string,
     INSERT INTO vote_limits ("key", "window", attempts)
     VALUES (${key}, to_timestamp(${minute} * 60.0), 1)
     ON CONFLICT ("key") DO UPDATE SET attempts = vote_limits.attempts + 1
-    WHERE vote_limits.attempts < 30
+    WHERE vote_limits.attempts < ${limit}
     RETURNING attempts
   `)
   return rows.length === 1

@@ -40,4 +40,4 @@ Only `npm run preview:local` (port 8787) and `npm run preview:stats` serve the t
 
 ## Read-only reporting
 
-Next.js denies admin access and disables engagement reporting pending Phase 06. Run `npm run preview:admin` for the [sample dashboard](http://127.0.0.1:8795). See [reporting setup](docs/reporting.md) for the deployment gates, owner policy, optional analytics bindings and test procedure.
+The owner dashboard requires production Cloudflare Access on a dedicated hostname. Engagement reporting is off by default. Run `npm run preview:admin` for the [sample dashboard](http://127.0.0.1:8795). See [reporting setup](docs/reporting.md) for the deployment gates, owner policy, optional analytics bindings and test procedure.

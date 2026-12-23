@@ -25,7 +25,7 @@ export function PublicInfo() {
       <summary>Privacy</summary>
       <p>A first-party cookie called voter identifies this browser for up to 400 days. Clearing it removes browser recognition. The recorded vote remains in the poll.</p>
       <p>We store the anonymous identifier, vote ID, pick, time, approximate country and region when available, device category and referring domain. We keep these records for the life of the poll to calculate and rebuild results.</p>
-      <p>Cloudflare processes network information to serve the site, approximate location and limit abuse. Vote records exclude raw IP addresses. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</p>
+      <p>Vercel processes network information to serve the site and estimate location. Cloudflare Turnstile helps limit automated voting. Vote records exclude raw IP addresses. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</p>
       <p>When reporting is enabled, we count ballot and results loads, confirmations, stats opens, share clicks and voting checks. These counters exclude your pick, browser identifier and location. Reloading can count again.</p>
       <p>Sharing reveals your pick in the link. Anyone who receives it can see that choice. The link contains no voter identifier.</p>
     </details>

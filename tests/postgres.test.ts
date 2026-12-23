@@ -1,3 +1,7 @@
+import { GET as html } from '../src/app/admin/route'
+import { GET as api } from '../src/app/api/admin/route'
+import { POST as collect } from '../src/app/api/engagement/route'
+import { exportJWK, generateKeyPair, SignJWT } from 'jose'
 import { GET, POST } from '../src/app/api/vote/route'
 import { allowAttempt } from '../src/postgres/poll'
 import { localPostgres } from '../scripts/postgres/local'
@@ -19,6 +23,11 @@ beforeAll(async () => {
 
 afterAll(async () => {
   try {
+    if (container) {
+      vi.stubEnv("DATABASE_URL", container.url)
+      await database().$client.end()
+      vi.unstubAllEnvs()
+    }
     await db?.$client.end({timeout: 2})
   } finally {
     container?.stop()
@@ -26,7 +35,7 @@ afterAll(async () => {
 }, 15000)
 
 beforeEach(async () => {
-  await db.$client`TRUNCATE votes, vote_limits`
+  await db.$client`TRUNCATE votes, vote_limits, engagement`
   await run(db, 'rebuild')
 })
 
@@ -153,6 +162,7 @@ test('hosted voting requires trusted ingress, valid challenge and a signed sessi
   vi.stubEnv('COOKIE_SECRET', 'test')
   vi.stubEnv('TURNSTILE_SECRET', 'test')
   vi.stubEnv('TURNSTILE_SITE_KEY', 'site')
+  vi.stubEnv('ENABLE_ENGAGEMENT','yes')
   try {
     const session = await GET(new Request(url,{headers}))
     const cookie = session.headers.get('set-cookie')!
@@ -177,12 +187,85 @@ test('hosted voting requires trusted ingress, valid challenge and a signed sessi
     await db.$client`UPDATE vote_limits SET attempts = 30`
     expect((await post()).status).toBe(429)
     expect(challenge).toHaveBeenCalledTimes(2)
+    const signals = await db.$client`SELECT event FROM engagement ORDER BY event`
+    expect(signals.map(row => row.event)).toEqual(['challenge_failed','limited'])
     headers.set('host','other.example')
     expect((await post()).status).toBe(503)
   } finally {
-    await database().$client.end()
     clock.mockRestore()
     challenge.mockRestore()
+    vi.unstubAllEnvs()
+  }
+})
+
+test('production owner alone can read the aggregate dashboard and JSON', async () => {
+  const {publicKey, privateKey} = await generateKeyPair('RS256')
+  const jwk = {...await exportJWK(publicKey), kid:'admin', alg:'RS256'}
+  const token = (email:string) => new SignJWT({email}).setSubject('owner')
+    .setProtectedHeader({alg:'RS256',kid:'admin'}).setIssuer('https://owner-test.cloudflareaccess.com')
+    .setAudience('owner-report').setExpirationTime('5m').sign(privateKey)
+  const mock = vi.spyOn(globalThis,'fetch').mockImplementation(async () => Response.json({keys:[jwk]}))
+  const host = 'owner.example'
+  const config = {VERCEL:'1', VERCEL_ENV:'production', ADMIN_ORIGIN:'https://' + host,
+    ACCESS_TEAM:'owner-test', ACCESS_AUD:'owner-report', OWNER_EMAIL:'owner@example.test',
+    DATABASE_URL:container.url, ENABLE_ENGAGEMENT:'yes'}
+  for (const [key,value] of Object.entries(config)) vi.stubEnv(key,value)
+  try {
+    const signed = await token(config.OWNER_EMAIL)
+    const wrong = await token('someone@example.test')
+    await run(db,'fixtures')
+    await db.$client`INSERT INTO engagement VALUES (now(),'ballot',7)`
+    for (const handler of [html, api]) {
+      const read = (jwt:string, domain=host) => handler(new Request('https://' + domain +
+        (handler === html ? '/admin' : '/api/admin'), {headers:{host:domain,'x-forwarded-proto':'https',
+        'cf-access-jwt-assertion':jwt}}))
+      expect((await read(wrong)).status).toBe(403)
+      expect((await read(signed,'alternate.example')).status).toBe(403)
+      vi.stubEnv('VERCEL_ENV','preview')
+      expect((await read(signed)).status).toBe(403)
+      vi.stubEnv('VERCEL_ENV','production')
+      const result = await read(signed)
+      expect(result.status).toBe(200)
+      expect(result.headers.get('cache-control')).toContain('no-store')
+      if (handler === html) expect(await result.text()).toContain('Owner · Read only')
+      else expect(await result.json()).toMatchObject({total:65,events:{ballot:7}})
+    }
+    vi.stubEnv('ENABLE_ENGAGEMENT','no')
+    const response = await api(new Request(config.ADMIN_ORIGIN+'/api/admin', {headers:{
+      host, 'x-forwarded-proto':'https', 'cf-access-jwt-assertion':signed,
+    }}))
+    expect(await response.json()).toMatchObject({total:65, events:null})
+    expect(await db.select().from(votes)).toHaveLength(65)
+  } finally {
+    mock.mockRestore()
+    vi.unstubAllEnvs()
+  }
+})
+
+test('engagement requires opt-in and accepts only anonymous fixed codes', async () => {
+  const origin = 'http://127.0.0.1:3000'
+  const send = (body:string, extra:Record<string,string>={}) => collect(new Request(origin+'/api/engagement',{
+    method:'POST', body, headers:{origin,host:'127.0.0.1:3000','content-type':'text/plain',
+      'content-length':String(body.length),...extra},
+  }))
+  vi.stubEnv('DATABASE_URL',container.url)
+  vi.stubEnv('VERCEL','')
+  vi.stubEnv('LOCAL_PREVIEW','yes')
+  vi.stubEnv('COOKIE_SECRET','test')
+  vi.stubEnv('POLL_ORIGIN',origin)
+  vi.stubEnv('ENABLE_ENGAGEMENT','no')
+  try {
+    expect((await send('ballot')).status).toBe(404)
+    vi.stubEnv('ENABLE_ENGAGEMENT','yes')
+    for (const key of ['cookie','referer','origin']) {
+      expect((await send('ballot',{[key]:'bad'})).status).toBe(403)
+    }
+    expect((await send('repeat')).status).toBe(400)
+    expect((await send('ballot')).status).toBe(204)
+    expect((await send('ballot')).status).toBe(204)
+    const [row] = await db.$client`SELECT sum(hits) AS hits FROM engagement WHERE event='ballot'`
+    expect(Number(row.hits)).toBe(2)
+  } finally {
     vi.unstubAllEnvs()
   }
 })

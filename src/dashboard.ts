@@ -56,11 +56,11 @@ ${metric('Explored stats',e?.explore,e?.results ?? 0)}${metric('Share intent',e?
 <article><h2>Vote checks</h2><p>Requests flagged during voting. Counts can include legitimate retries.</p>
 ${metric('Rate limited',e?.limited)}${metric('Failed bot checks',e?.challenge_failed)}${metric('Repeat submissions',e?.repeat)}
 <h2 style="margin-top:28px">Service checks</h2>
-<div class="row">Worker and D1<b>${demo ? 'Sample' : 'Responding'}</b></div>
-<div class="row">Analytics Engine<b>${demo ? 'Sample' : e ? 'Responding' : 'Unavailable'}</b></div>
-<p><a href="https://dash.cloudflare.com/">Open Cloudflare for traffic, performance and usage</a></p></article>
+<div class="row">Poll database<b>${demo ? 'Sample' : 'Responding'}</b></div>
+<div class="row">Event counters<b>${demo ? 'Sample' : e ? 'Responding' : 'Unavailable'}</b></div>
+<p><a href="https://vercel.com/dashboard">Open Vercel for deployment usage</a></p></article>
 <article><h2>Countries · All time</h2><p>Top locations by votes</p>${ranked(data.countries)}</article>
 <article><h2>Voter referrals</h2><p>Top referring domains by votes</p>${ranked(data.sources)}</article></section>
-<p>— indicates missing data or no eligible loads. Sampling and delivery delays can make counts inconsistent.</p>
+<p>— indicates missing data or no eligible loads. Blocked requests and delivery delays can make counts inconsistent.</p>
 </main></body></html>`
 }

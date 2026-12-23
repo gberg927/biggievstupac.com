@@ -1,4 +1,4 @@
-import { bigint, index, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { primaryKey, bigint, index, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
 
 export const artist = pgEnum('artist', ['tupac', 'biggie'])
 const counter = (name: string) => bigint(name, { mode: 'number' }).notNull().default(0)
@@ -37,3 +37,9 @@ export const voteLimits = pgTable('vote_limits', {
   window: timestamp('window', { withTimezone: true }).notNull(),
   attempts: counter('attempts'),
 }, table => [index('vote_limits_window').on(table.window)])
+
+export const engagement = pgTable('engagement', {
+  minute: timestamp('minute', { withTimezone: true }).notNull(),
+  event: text('event').notNull(),
+  hits: counter('hits'),
+}, table => [primaryKey({ columns: [table.minute, table.event] })])

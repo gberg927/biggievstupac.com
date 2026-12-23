@@ -1,6 +1,6 @@
 # Protect reporting and preserve metrics
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 Blocked by: 05
 
@@ -11,3 +11,9 @@ Select owner authentication and analytics storage within budget. Deny unauthoriz
 [Plan](../map.md)
 
 ## Comments
+
+## Answer
+
+Reused signed Cloudflare Access on a dedicated production owner origin to preserve direct Vercel ingress for the poll. PostgreSQL stores optional minute-level counters without a separate analytics subscription. [Setup and verification](../../../docs/reporting.md).
+
+Local checks passed with 19 unit, 9 PostgreSQL and 15 browser/API tests. Signed owner access, unrelated identity denial, preview denial, aggregate-only collection, optional metrics failure isolation and vote checks use local fixtures. Hosted login and deployment configuration remain pending.
