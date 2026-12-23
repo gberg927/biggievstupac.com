@@ -11,5 +11,9 @@ export const metadata: Metadata = {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>
+  const photos = process.env.NODE_ENV === 'development' && process.env.LOCAL_PORTRAITS
+  return <html lang="en"><body>
+    {photos && <style>{`:root{--biggie:url(${photos}/biggie.jpg);--tupac:url(${photos}/tupac.jpg)}`}</style>}
+    {children}
+  </body></html>
 }

@@ -31,3 +31,9 @@ export const history = pgTable('history', {
   tupac: counter('tupac'),
   biggie: counter('biggie'),
 })
+
+export const voteLimits = pgTable('vote_limits', {
+  key: text('key').primaryKey(),
+  window: timestamp('window', { withTimezone: true }).notNull(),
+  attempts: counter('attempts'),
+}, table => [index('vote_limits_window').on(table.window)])

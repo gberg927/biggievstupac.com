@@ -7,7 +7,8 @@
 - [01 Hosting review](issues/01-feasibility.md) supports a limited personal pilot. Production awaits protection, isolation and usage tests.
 - [02 Baseline](issues/02-baseline.md) passed on rebuild at c8c7c68. Eight screenshots and three metadata records are saved.
 - [03 Next.js frontend](issues/03-frontend.md) passed local parity checks.
-- [04 PostgreSQL](issues/04-database.md) passed local integration and repair tests. Next up is 05, moving the API to Next.js. Verify pooled Neon connectivity during the isolated pilot.
+- [04 PostgreSQL](issues/04-database.md) passed local integration and repair tests.
+- [05 Next.js API](issues/05-api.md) passed local checks. Next up is 06, admin and analytics. Verify pooled Neon connectivity during the isolated pilot.
 
 ## Work queue
 

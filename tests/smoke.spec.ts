@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('prerendered page, Worker and local D1', async ({ page, request }) => {
+test('prerendered page, Next.js and local PostgreSQL', async ({ page, request }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   const response = await page.goto('/')

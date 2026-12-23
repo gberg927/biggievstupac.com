@@ -1,27 +1,18 @@
-import { execFileSync } from 'node:child_process'
-import { setTimeout as sleep } from 'node:timers/promises'
-import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest'
-import { connect, recordVote } from '../src/postgres/db'
+import { GET, POST } from '../src/app/api/vote/route'
+import { allowAttempt } from '../src/postgres/poll'
+import { localPostgres } from '../scripts/postgres/local'
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest'
+import { connect, database, recordVote } from '../src/postgres/db'
 import { geography, history, tally, votes } from '../src/postgres/schema'
 import { run } from '../scripts/postgres/operations'
 import { regions } from '../src/stats'
 
-const docker = (...args: string[]) => execFileSync('docker', args, {encoding:'utf8'}).trim()
-let container: string
+let container: Awaited<ReturnType<typeof localPostgres>>
 let db: ReturnType<typeof connect>
 
 beforeAll(async () => {
-  const password = crypto.randomUUID()
-  container = docker('run', '--rm', '-d', '-p', '127.0.0.1::5432',
-    '-e', 'POSTGRES_PASSWORD=' + password, '-e', 'POSTGRES_DB=poll_local',
-    'postgres:17-alpine', '-c', 'timezone=America/New_York')
-  const address = docker('port', container, '5432/tcp')
-  for (let i = 0; i < 60; i++) {
-    if (docker('inspect', '-f', '{{.State.Running}}', container) !== 'true') throw Error('Postgres exited')
-    if (docker('exec', container, 'sh', '-c', 'pg_isready -h 127.0.0.1 -U postgres || true').includes('accepting connections')) break
-    await sleep(250)
-  }
-  db = connect('postgres://postgres:' + password + '@' + address + '/poll_local')
+  container = await localPostgres()
+  db = connect(container.url)
   await run(db, 'migrate')
   await run(db, 'migrate')
 }, 120000)
@@ -30,12 +21,12 @@ afterAll(async () => {
   try {
     await db?.$client.end({timeout: 2})
   } finally {
-    if (container) docker('stop', '-t', '2', container)
+    container?.stop()
   }
 }, 15000)
 
 beforeEach(async () => {
-  await db.$client`TRUNCATE votes`
+  await db.$client`TRUNCATE votes, vote_limits`
   await run(db, 'rebuild')
 })
 
@@ -124,5 +115,74 @@ test('a failed rebuild preserves the last committed counters', async () => {
     expect(await snapshot()).toEqual(before)
   } finally {
     await db.$client`ALTER TABLE history DROP CONSTRAINT fail_repair`
+  }
+})
+
+test('two independent pools share a 30-attempt budget per network window', async () => {
+  const second = connect(container.url)
+  const minute = Math.floor(Date.now() / 60000)
+  try {
+    const attempts = await Promise.all(Array.from({length:40}, (_,i) =>
+      allowAttempt(i % 2 ? db : second, 'same-window', minute)))
+    expect(attempts.filter(Boolean)).toHaveLength(30)
+    expect(await allowAttempt(db, 'other-window', minute)).toBe(true)
+    await db.$client`UPDATE vote_limits SET "window" = now() - interval '3 minutes'`
+    expect(await allowAttempt(db, 'new-window', minute)).toBe(true)
+    const rows = await db.$client`SELECT key FROM vote_limits`
+    expect(rows.map(row => row.key)).toEqual(['new-window'])
+  } finally {
+    await second.$client.end()
+  }
+})
+
+test('hosted voting requires trusted ingress, valid challenge and a signed session', async () => {
+  const origin = 'https://poll.example'
+  const url = origin + '/api/vote'
+  const headers = new Headers({
+    host:'poll.example', origin, 'x-forwarded-proto':'https', 'content-type':'application/json',
+    'x-forwarded-for':'192.0.2.3', 'cf-connecting-ip':'192.0.2.4',
+    'x-vercel-ip-country':'US', 'x-vercel-ip-country-region':'CA',
+  })
+  const post = () => POST(new Request(url, {method:'POST', headers,
+    body:JSON.stringify({artist:'biggie', token:'test', country:'FR'})}))
+  const challenge = vi.spyOn(globalThis, 'fetch').mockRejectedValue(Error('Unexpected network call'))
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now())
+  vi.stubEnv('POLL_ORIGIN', origin)
+  vi.stubEnv('DATABASE_URL', container.url)
+  vi.stubEnv('VERCEL', '1')
+  vi.stubEnv('COOKIE_SECRET', 'test')
+  vi.stubEnv('TURNSTILE_SECRET', 'test')
+  vi.stubEnv('TURNSTILE_SITE_KEY', 'site')
+  try {
+    const session = await GET(new Request(url,{headers}))
+    const cookie = session.headers.get('set-cookie')!
+    expect(cookie).toContain('Secure')
+    expect(await session.json()).toMatchObject({siteKey:'site',artist:null})
+    headers.set('cookie',cookie.split(';')[0])
+    expect((await post()).status).toBe(403)
+    headers.set('x-vercel-forwarded-for','192.0.2.1, 192.0.2.2')
+    expect((await post()).status).toBe(403)
+    expect(challenge).not.toHaveBeenCalled()
+    headers.set('x-vercel-forwarded-for','192.0.2.1')
+    challenge.mockResolvedValueOnce(Response.json({success:true, hostname:'other.example', action:'vote'}))
+    expect((await post()).status).toBe(403)
+    expect(await db.select().from(votes)).toEqual([])
+    challenge.mockResolvedValueOnce(Response.json({success:true, hostname:'poll.example', action:'vote'}))
+    expect(await (await post()).json()).toEqual({artist:'biggie'})
+    expect(await db.select().from(votes)).toMatchObject([{country:'US',region:'CA'}])
+    expect(await (await GET(new Request(url,{headers}))).json()).toMatchObject({artist:'biggie'})
+    const [budget] = await db.$client`SELECT key, attempts FROM vote_limits`
+    expect(budget.key).not.toContain('192.0.2.1')
+    expect(Number(budget.attempts)).toBe(2)
+    await db.$client`UPDATE vote_limits SET attempts = 30`
+    expect((await post()).status).toBe(429)
+    expect(challenge).toHaveBeenCalledTimes(2)
+    headers.set('host','other.example')
+    expect((await post()).status).toBe(503)
+  } finally {
+    await database().$client.end()
+    clock.mockRestore()
+    challenge.mockRestore()
+    vi.unstubAllEnvs()
   }
 })

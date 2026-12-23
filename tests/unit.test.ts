@@ -14,7 +14,8 @@ test.each<[NodeJS.ProcessEnv['NODE_ENV'], string, string | undefined]>([
 })
 
 import { vi } from 'vitest'
-import worker, { metadata, verify } from '../src/worker'
+import worker from '../src/worker'
+import { metadata, verify } from '../src/voter'
 
 test('no raw referrer path, credentials, query, device string or guessed region', () => {
   expect(metadata({}, 'iPhone Mobile', 'https://user:pass@example.org/page?key=private')).toEqual({
