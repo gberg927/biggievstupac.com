@@ -130,3 +130,18 @@ test('stats migration, insert triggers and fixture rebuild agree', () => {
     expect(read()).toEqual(before)
   } finally { db.close() }
 })
+
+test.each([
+  'postgres://example.invalid/poll_local',
+  'postgres://127.0.0.1/production',
+  'postgres://127.0.0.1/poll_local?host=example.invalid',
+  'postgres://127.0.0.1/poll_local',
+])('Postgres fixtures refuse unsafe target %s', url => {
+  const result = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/postgres/cli.ts', 'fixtures'], {
+    env: { ...process.env, DATABASE_URL_UNPOOLED: url,
+      NODE_ENV: url === 'postgres://127.0.0.1/poll_local' ? 'production' : 'test' },
+    encoding: 'utf8',
+  })
+  expect(result.status).toBe(1)
+  expect(result.stderr).toContain('Refusing unsafe fixture target')
+})

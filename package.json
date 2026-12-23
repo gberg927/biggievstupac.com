@@ -13,12 +13,17 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit.test.ts tests/admin.test.ts",
     "e2e": "playwright test",
-    "ci": "npm run lint && npm run typecheck && npm test && npm run e2e",
+    "ci": "npm run lint && npm run typecheck && npm test && npm run test:postgres && npm run e2e",
     "rebuild": "npm run rebuild:total && wrangler d1 execute DB --local --file scripts/rebuild-stats.sql",
     "rebuild:total": "wrangler d1 execute DB --local --file scripts/rebuild.sql",
     "preview:stats": "npm run build && tsx scripts/preview.ts && npm run fixtures:preview && wrangler dev --local --var LOCAL_PREVIEW:yes --assets .preview --persist-to .wrangler/preview --port 8794",
     "preview:admin": "tsx scripts/dashboard-demo.ts",
-    "preview:local": "npm run build && tsx scripts/preview.ts && npm run migrate && wrangler dev --local --var LOCAL_PREVIEW:yes --assets .preview"
+    "preview:local": "npm run build && tsx scripts/preview.ts && npm run migrate && wrangler dev --local --var LOCAL_PREVIEW:yes --assets .preview",
+    "pg:generate": "drizzle-kit generate --config drizzle.postgres.config.ts",
+    "pg:migrate": "tsx scripts/postgres/cli.ts migrate",
+    "pg:fixtures": "tsx scripts/postgres/cli.ts fixtures",
+    "pg:rebuild": "tsx scripts/postgres/cli.ts rebuild",
+    "test:postgres": "vitest run tests/postgres.test.ts"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.1",
@@ -30,6 +35,7 @@
     "i18n-iso-countries": "^7.14.0",
     "jose": "^6.3.1",
     "next": "^16.5.3",
+    "postgres": "^4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.11.3",

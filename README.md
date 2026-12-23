@@ -8,9 +8,23 @@ Run `npm run generate` after editing src/schema.ts and review the generated migr
 
 Optional sample votes use `npm run fixtures:local` or `npm run fixtures:preview`. Both run locally. To inspect the separate preview store run `npm run preview:stats` after building. The placeholder database ID is local only. Remote bindings belong to issue 05.
 
-For CI install Chromium with `npx playwright install --with-deps chromium` and run `npm run ci` with port 8791 free. Playwright builds and starts the Worker automatically.
+For CI start Docker, install Chromium with `npx playwright install --with-deps chromium` and run `npm run ci` with port 8791 free. Playwright builds and starts the Worker automatically.
 
 See the [requirements](PRD.md) and [issue queue](.scratch/biggie-vs-tupac/map.md).
+
+## PostgreSQL migration
+
+The Worker still serves votes from D1. The PostgreSQL implementation lives in `src/postgres` alongside the original D1 schema until the API moves. No D1 records are imported.
+
+Run `npm run test:postgres` with Docker running. It creates a disposable PostgreSQL 17 container on a random loopback port, runs migrations and integration tests, then stops it. No database URLs are needed. This suite also runs in `npm run ci`.
+
+For a persistent database, export connection strings in the shell. The CLI reads the process environment directly. Keep credentials out of Git.
+
+- Set `DATABASE_URL` to the pooled Neon endpoint for the future Node runtime. The shared client uses up to four connections per process with prepared statements disabled.
+- Set `DATABASE_URL_UNPOOLED` to the direct endpoint only for maintenance. Check the target before running migrations or repairs.
+- Run `npm run pg:generate` after editing `src/postgres/schema.ts`. Review SQL under `drizzle-postgres` and maintain the insert trigger explicitly when counters change. Apply with `npm run pg:migrate`.
+- For 65 synthetic votes use `npm run pg:fixtures` after migration. The command accepts only a local `127.0.0.1` URL for database `poll_local` without query parameters, outside production.
+- Run `npm run pg:rebuild` to regenerate the global tally, geography and UTC history in a single transaction. Inserts wait until repair completes. Reads can continue. Run the SQL through this command so the transaction and lock cover the entire repair.
 
 ## Voting
 
