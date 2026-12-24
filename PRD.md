@@ -23,7 +23,7 @@ Give both artists equal space and prominence. Keep both faces and vote controls 
 4. Emphasize the pick, count up percentages and move the divider over roughly one second. Keep both portraits and labels readable even at 100–0. Skip animation for reduced motion.
 5. Returning voters go directly to results. Refresh every 15–30 seconds while visible. Retain the last good results during interruptions and indicate stale data.
 
-A vote is final. Use a long-lived signed HttpOnly cookie, database uniqueness, managed Turnstile and temporary rate limits. Allow separate browsers on shared networks. Clearing cookies or switching browsers can defeat recognition. Explain this limitation publicly.
+A vote is final. Issue a signed 365-day HttpOnly voter cookie only on Confirm vote. Use database uniqueness, managed Turnstile and temporary rate limits. Allow separate browsers on shared networks. Clearing cookies or switching browsers can defeat recognition. Explain this limitation publicly.
 
 ## Results
 
@@ -40,7 +40,7 @@ Unlock these sections on the same page after voting.
 
 Provide native sharing, copy link and social platform shortcuts. Example copy is “I picked Tupac. Who you got?” Supply neutral, Tupac and Biggie social previews with no results, voter identifiers or automatic selection. Prerender public copy and metadata. Use the VS mark for favicon and mobile icons and set browser theme colors.
 
-Include an optional short “The Rivalry” history and a discreet public footer with About, methodology, privacy, terms, photography credits, unofficial fan disclaimer and contact. Explain self-selection, duplicate prevention, approximate geography, coast definitions and thresholds without requiring a vote.
+Keep the footer to “Unofficial fan project · Privacy”. Make privacy accessible before voting. Explain poll rules, approximate geography, coast definitions and thresholds in Explore stats. Follow attribution requirements for any future licensed portraits.
 
 ## Data and operations
 

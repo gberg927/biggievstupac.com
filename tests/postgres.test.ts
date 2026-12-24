@@ -2,6 +2,7 @@ import { GET as html } from '../src/app/admin/route'
 import { GET as api } from '../src/app/api/admin/route'
 import { POST as collect } from '../src/app/api/engagement/route'
 import { exportJWK, generateKeyPair, SignJWT } from 'jose'
+import { POST as prepare } from '../src/app/api/vote/session/route'
 import { GET, POST } from '../src/app/api/vote/route'
 import { allowAttempt } from '../src/postgres/poll'
 import { localPostgres } from '../scripts/postgres/local'
@@ -165,7 +166,9 @@ test('hosted voting requires trusted ingress, valid challenge and a signed sessi
   vi.stubEnv('ENABLE_ENGAGEMENT','yes')
   try {
     const session = await GET(new Request(url,{headers}))
-    const cookie = session.headers.get('set-cookie')!
+    expect(session.headers.has('set-cookie')).toBe(false)
+    const started = await prepare(new Request(url+'/session',{method:'POST',headers}))
+    const cookie = started.headers.get('set-cookie')!
     expect(cookie).toContain('Secure')
     expect(await session.json()).toMatchObject({siteKey:'site',artist:null})
     headers.set('cookie',cookie.split(';')[0])

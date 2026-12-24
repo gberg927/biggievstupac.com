@@ -2,14 +2,13 @@ import { metricsEnabled, signal } from '../../../postgres/report'
 import { database, recordVote } from '../../../postgres/db'
 import { allowAttempt, recorded } from '../../../postgres/poll'
 import { metadata, sign, verify } from '../../../voter'
-import { endpoint, ingress, reply, session, voterCookie } from '../poll'
+import { endpoint, ingress, reply, session } from '../poll'
 
 export const GET = endpoint(async request => {
   const user = await session(request)
   if (!user) return reply({}, 503)
   const prior = user.id ? await recorded(user.id) : null
-  const cookie = user.id ? undefined : await voterCookie(user.key, user.local)
-  return reply({ artist: prior?.artist ?? null, siteKey: user.siteKey, metrics: metricsEnabled() }, 200, cookie)
+  return reply({ artist: prior?.artist ?? null, siteKey: user.siteKey, metrics: metricsEnabled() })
 })
 
 export const POST = endpoint(async request => {

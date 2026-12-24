@@ -11,3 +11,7 @@ Update ADR, README, original deployment tickets and workflows after parity. Reta
 [Plan](../map.md)
 
 ## Comments
+
+## Privacy checks before launch
+
+Verify the proposed contact@biggievstupac.com mailbox before publishing it. Confirm operator identity, applicable jurisdictions, legal basis, retention and rights disclosures. Assess whether the cookie and its duration qualify for any exemption relied on. Audit actual Turnstile and hosting storage on the updated HTTPS preview before launch, distinguishing Vercel preview authentication from poll storage. Keep aggregate measurement disabled pending review.

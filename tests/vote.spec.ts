@@ -7,7 +7,13 @@ test('conflicting votes, retries, invalid cookies', async ({ request, baseURL })
   expect((await request.get("/api/results")).status()).toBe(403)
   const session = await request.get('/api/vote')
   expect((await request.get("/api/results")).status()).toBe(403)
-  expect(session.headers()['set-cookie']).toContain('HttpOnly')
+  expect(session.headers()['set-cookie']).toBeUndefined()
+  const prepare = '/api/vote/session'
+  expect((await request.post(prepare, {headers:{Origin:'https://other.example'}})).status()).toBe(403)
+  const started = await request.post(prepare, {headers})
+  expect(started.headers()['set-cookie']).toContain('HttpOnly')
+  expect(started.headers()['set-cookie']).toContain('Max-Age=31536000')
+  expect((await request.post(prepare, {headers})).headers()['set-cookie']).toBeUndefined()
   expect(session.headers()['cache-control']).toContain('private, no-store')
   expect(await session.json()).toEqual({artist:null,siteKey:null,metrics:false})
   const publicTotal = await (await request.get('/api/total')).json()
@@ -33,4 +39,18 @@ test('conflicting votes, retries, invalid cookies', async ({ request, baseURL })
   const bad = await request.post('/api/vote', { headers: { ...headers, Cookie: 'voter=invalid' },
     data: { artist: 'biggie', token: 'preview' } })
   expect(bad.status()).toBe(403)
+})
+
+test('two tabs confirming their first pick share one vote', async ({page, context}) => {
+  const second = await context.newPage()
+  const total = async () => (await (await context.request.get('/api/total')).json()).total
+  const before = await total()
+  await Promise.all([page,second].map(async (tab,i) => {
+    await tab.goto('/')
+    await tab.getByRole('button',{name:i ? 'Vote for Biggie' : 'Vote for Tupac'}).click()
+  }))
+  await Promise.all([page,second].map(tab => tab.getByRole('button',{name:'Confirm vote'}).click()))
+  for (const tab of [page,second]) await expect(tab.getByRole('status')).toContainText('Vote recorded for')
+  expect(await page.getByRole('status').textContent()).toBe(await second.getByRole('status').textContent())
+  expect(await total()).toBe(before+1)
 })

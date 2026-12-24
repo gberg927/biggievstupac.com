@@ -20,3 +20,4 @@
 .ranges [aria-pressed=true] { background: #f6f2e9; color: #111 }
 main:has(.stats-area) { grid-template-rows: auto minmax(22rem, 1fr) auto auto; grid-template-columns: minmax(0,1fr) }
 main:has(.stats-area) .results { min-height: 64svh }
+.stats .method p { max-width: 65ch; margin-bottom: .8rem }

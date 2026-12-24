@@ -83,7 +83,8 @@ button:enabled { cursor: pointer }
 .confirm > p:first-child { font-size: clamp(1.35rem, 4vw, 3.5rem) }
 .confirm .action { letter-spacing: .035em }
 .back { min-height: 44px; padding: 0 .6rem; text-decoration: underline }
-.notice { font-size: .9rem; max-width: 90% }
+#cookie-notice { margin: .75rem auto 0; max-width: 42rem; padding: 0 1rem; color: #c6c3bd; font-size: .875rem; line-height: 1.5 }
+#cookie-notice a { text-decoration: underline; text-underline-offset: .2em; color: #f6f2e9 }
 button:focus-visible { outline: 3px solid white; outline-offset: 3px }
 .choose:focus-visible { outline-offset: -6px }
 footer { padding: clamp(1rem, 3svh, 2rem); color: #ddd9d0 }
@@ -126,21 +127,13 @@ footer { padding: clamp(1rem, 3svh, 2rem); color: #ddd9d0 }
 
 .explore { display: block; margin: .45rem auto 0; text-transform: uppercase; letter-spacing: .08em; min-height: 44px; text-decoration: underline; text-underline-offset: 4px }
 
-.public-info {
-  border-top: 1px solid #383834;
-  max-width: 56rem;
-  margin: 0 auto;
-  padding: 1rem clamp(1rem,4vw,3rem) 3rem;
-  font-size: .95rem;
-  color: #c6c3bd;
-  line-height: 1.65;
-}
-.public-info details { border-bottom: 1px solid #363635; padding: .3rem 0 }
-.public-info summary { cursor: pointer; padding: .8rem 0; color: #faf5e9; font-weight: bold }
-.public-info details:first-child summary { font: 400 1.75rem Anton,sans-serif; text-transform: uppercase }
-.public-info p { margin: .5rem 0 1rem }
-.public-info > p { margin-top: 1.5rem }
-.public-info a,.share-options a,.share-options button { text-decoration: underline; text-underline-offset: .2em }
+.public-info { text-align: center; font-size: .85rem; color: #aaa79f; padding: .25rem 1rem .75rem }
+.public-info span { margin: 0 .35rem }
+.public-info a { display: inline-block; padding: .8rem .15rem; color: #ddd9d0 }
+.privacy { max-width: 44rem; margin: auto; padding: 2rem 1.25rem; line-height: 1.65 }
+.privacy h1 { margin: 2rem 0 1rem }
+.privacy p { margin-bottom: 1rem; color: #ddd9d0 }
+.privacy a,.public-info a,.share-options a,.share-options button { text-decoration: underline; text-underline-offset: .2em }
 .share { margin: .65rem auto 0; max-width: 34rem }
 .share-trigger { min-height: 44px; background: #f6f2e9; color: #10100f; padding: .7rem 1.5rem; text-transform: uppercase }
 .share-options { padding: 1rem; text-transform: none; letter-spacing: 0; color: #eee }

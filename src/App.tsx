@@ -42,8 +42,7 @@ export function App() {
   }
 
   useEffect(() => {
-    const start = navigator.locks ? navigator.locks.request('vote-session', () => refresh()) : refresh()
-    start.catch(() => setError('Voting unavailable. Reload to retry.'))
+    refresh().catch(() => setError('Voting unavailable. Reload to retry.'))
   }, [])
 
   async function submit() {
@@ -52,6 +51,15 @@ export function App() {
     setError('')
     let message = 'Could not verify your vote. Check cookies and retry.'
     try {
+      const establish = async () => {
+        const response = await fetch('/api/vote/session', {
+          method: 'POST', signal: AbortSignal.timeout(12000),
+        })
+        if (!response.ok) throw Error()
+      }
+      // Two tabs confirming at once must share the same signed identifier.
+      if (navigator.locks) await navigator.locks.request('vote-session', establish)
+      else await establish()
       const response = await fetch('/api/vote', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ artist: pick.toLowerCase(), token: siteKey ? token : 'preview',
@@ -106,7 +114,7 @@ export function App() {
         return <div key={name} className={'panel ' + coast} data-muted={!!pick && !selected}>
           {selected ? <div className="confirm" role="group" aria-label={'You picked ' + name}>
             <p>You picked {name}.</p>
-            <button className="action" disabled={busy || siteKey === undefined || (!!siteKey && !token)} onClick={submit}>{busy ? "Checking…" : "Confirm vote"}</button>
+            <button className="action" aria-describedby="cookie-notice" disabled={busy || siteKey === undefined || (!!siteKey && !token)} onClick={submit}>{busy ? "Checking…" : "Confirm vote"}</button>
             <button className="back" disabled={busy} ref={back} onClick={cancel}>Go back</button>
 
           </div> : <button id={name} className="choose" disabled={!!pick || siteKey === undefined} aria-label={'Vote for ' + name}
@@ -121,6 +129,10 @@ export function App() {
       })}
       <span className="versus" aria-hidden="true">VS</span>
     </div>
+    {pick && <p id="cookie-notice">
+      Confirming sets a cookie for 365 days to remember your vote and help prevent repeat voting.{' '}
+      <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+    </p>}
     {pick && siteKey && <Turnstile ref={challenge} siteKey={siteKey}
       options={{ action: 'vote', appearance: 'interaction-only' }}
       onSuccess={setToken} onExpire={() => setToken('')}

@@ -4,6 +4,10 @@
 
 ## Decisions so far
 
+- [10 Voter cookie](issues/10-cookie.md) delays issuance until confirmation. See [launch checks](issues/08-launch.md).
+
+- [09 Footer](issues/09-footer.md) keeps Privacy available before voting and moves the explanation into Explore stats.
+
 - [01 Hosting review](issues/01-feasibility.md) supports a limited personal pilot. Production awaits protection, isolation and usage tests.
 - [02 Baseline](issues/02-baseline.md) passed on rebuild at c8c7c68. Eight screenshots and three metadata records are saved.
 - [03 Next.js frontend](issues/03-frontend.md) passed local parity checks.

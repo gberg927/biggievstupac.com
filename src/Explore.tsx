@@ -91,6 +91,14 @@ export default function Explore({ vote }: { vote: string }) {
   return <article className="stats">
     <h2>How the world voted</h2>
     <p>Breakdowns start at 10 votes per location. {data.unknown} votes without a known country count in the global tally.</p>
+    <details className="method">
+      <summary>How it works</summary>
+      <p>This is a voluntary fan poll. Each browser cookie allows one permanent vote. Clearing cookies or switching devices can let someone vote again.</p>
+      <p>Exact counts decide the leader. Percentages are rounded to one decimal place. The first 99 votes count as early results.</p>
+      <p>Locations are approximate. A VPN or mobile network can change where your vote appears. We show the split for a location only after 10 votes.</p>
+      <p>The West Coast includes {coasts.West.join(', ')}. The East Coast includes {coasts.East.join(', ')}. All other states still count toward US and global totals.</p>
+      <p>Each point on the trend chart includes all votes cast up to that time.</p>
+    </details>
     <p className="local">{local ? 'You picked ' + (vote === 'biggie' ? 'Biggie' : 'Tupac') + '. ' + label(local.location) + ' · ' + description(local) : 'Your location is unknown.'}</p>
     <Atlas groups={data.groups} world={false} />
     <Atlas groups={data.groups} world />

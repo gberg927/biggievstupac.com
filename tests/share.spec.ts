@@ -5,16 +5,17 @@ import sharp from 'sharp'
 for (const [key, card] of Object.entries(cards)) {
   test(key + ' card and public ballot', async ({page, request}) => {
     const errors: string[] = []
+    if (key === 'neutral') await page.setViewportSize({width:320,height:568})
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', message => {
       if (message.type() === 'error') errors.push(message.text())
     })
     const response = await page.goto(card.path)
     const html = await response!.text()
-    expect(html).toContain('The Rivalry')
+    expect(html).not.toContain('The Rivalry')
     expect(html).toContain('rel="canonical" href="' + site + '/"')
     expect(html).toContain('property="og:title" content="' + card.text + '"')
-    expect(html).toContain('Methodology')
+    expect(html).not.toContain('Methodology')
     expect(html).not.toContain('Vote recorded for')
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', card.text)
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', site + card.path)
@@ -28,12 +29,14 @@ for (const [key, card] of Object.entries(cards)) {
     await expect(page.locator('.results')).toHaveCount(0)
     expect(errors).toEqual([])
     const info = page.getByRole('contentinfo')
-    for (const link of ['The Rivalry','About','Methodology','Privacy','Terms of use','Photography credits']) {
-      const summary = info.getByText(link, {exact:true})
-      await summary.click()
-      await expect(summary.locator('..').locator('p').first()).toBeVisible()
-    }
-    await expect(info.getByRole('link',{ name:/Contact/ })).toHaveAttribute('href',site)
+    await expect(info).toHaveText('Unofficial fan project · Privacy')
+    expect(await info.evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(80)
+    await info.getByRole('link', {name:'Privacy'}).click()
+    await expect(page.getByRole('heading', {name:'Privacy'})).toBeVisible()
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBe(page.viewportSize()!.width)
+    await expect(page.getByText(/365 days/)).toBeVisible()
+    await page.getByText('Back to the poll').click()
+    await expect(page.getByRole('button', {name:'Vote for Tupac'})).toBeEnabled()
   })
 }
 

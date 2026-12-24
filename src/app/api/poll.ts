@@ -45,5 +45,5 @@ export async function session(request: Request) {
 export async function voterCookie(key: CryptoKey, local: boolean) {
   const id = crypto.randomUUID()
   return 'voter=' + id + '.' + await sign(key, id) +
-    '; HttpOnly; SameSite=Lax; Path=/; Max-Age=34560000' + (local ? '' : '; Secure')
+    '; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000' + (local ? '' : '; Secure')
 }
