@@ -1,12 +1,12 @@
 # Biggie vs Tupac
 
-Use Node 24, npm and Docker. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:3000. The local launcher creates a fresh PostgreSQL 17 container and signing key for each run. Local votes and voter recognition reset on restart. Existing D1 stores remain untouched.
+Use Node 24, npm and Docker. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:3000. The local launcher creates a fresh PostgreSQL 17 container and signing key for each run. Local votes and voter recognition reset on restart.
 
-`npm run build` prerenders the public pages and builds dynamic Next.js Route Handlers. The PHP and Cloudflare implementations are historical. CI runs checks only while Vercel previews are pending.
+`npm run build` prerenders the public pages and builds dynamic Next.js Route Handlers. GitHub Actions runs checks only. Deploy protected Vercel previews manually.
 
 For CI install Chromium with `npx playwright install --with-deps chromium` and run `npm run ci` with port 8791 free. Playwright builds Next.js and starts an isolated seeded database.
 
-See the [requirements](PRD.md) and [issue queue](.scratch/biggie-vs-tupac/map.md).
+See the [requirements](PRD.md) and [issue queue](.scratch/next-vercel/map.md).
 
 ## PostgreSQL migration
 

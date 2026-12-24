@@ -6,11 +6,7 @@
 .dev.vars*
 .env*
 *.tsbuildinfo
-application
-includes
-system
 img
-index.php
 dist
 docs
 tests

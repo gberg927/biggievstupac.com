@@ -44,15 +44,15 @@ Keep the footer to “Unofficial fan project · Privacy”. Make privacy accessi
 
 ## Data and operations
 
-Store vote ID, anonymous voter ID, artist, timestamp, approximate country and region from Cloudflare, broad device category and referral domain only. Allow unknown metadata. Never request GPS or persist raw IPs in vote records or analytics. Keep visitor analytics separate from votes.
+Store vote ID, anonymous voter ID, artist, timestamp, approximate country and region from Vercel, broad device category and referral domain only. Allow unknown metadata. Never request GPS or persist raw IPs in vote records or analytics. Keep visitor analytics separate from votes.
 
 Measure visitors including non-voters, conversion, returns, statistics exploration and share clicks. Document denominators and measurement limits. Protect a read-only dashboard with Cloudflare Access covering traffic, vote velocity, conversion, geography, referrals, suspicious activity, bots and infrastructure health.
 
-Use React, Vite, TypeScript, Tailwind, Motion, Recharts and D3 Geo. Deploy Workers Static Assets and a Worker API with D1 and Drizzle. Use Cloudflare Web Analytics and verify coverage before relying on event metrics. Target $0 monthly infrastructure initially. Allow a move to Workers Paid at a $5 monthly baseline plus usage. Track refresh traffic and database operations separately.
+Use Next.js, React, TypeScript, Tailwind, Recharts and D3 Geo. Deploy to Vercel with Neon Postgres and Drizzle. Keep Cloudflare DNS, Turnstile and owner Access. Collect aggregate analytics without tracking cookies. Target $0 monthly infrastructure and monitor usage.
 
 ## Release criteria
 
-- GitHub pull requests get isolated Cloudflare previews. Run lint, type checks, Vitest and Playwright. Deploy passing main merges automatically with versioned migrations. Synthetic fixtures belong only in local and preview databases. Start production empty.
+- Use protected Vercel previews with isolated Neon data. Run lint, type checks, Vitest and Playwright. Deploy passing main merges automatically with versioned migrations. Synthetic fixtures belong only in local and preview databases. Start production empty.
 - Target WCAG 2.2 AA. Test keyboard, screen reader, contrast, zoom and reduced motion. Convey meaning independently of color.
 - Lazy-load charts and maps. Target LCP <2.5 s, INP <200 ms, CLS <0.1, Lighthouse performance ≥95 and accessibility 100. Record lab results and verify field metrics when traffic permits.
 

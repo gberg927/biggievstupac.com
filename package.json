@@ -4,18 +4,12 @@
   "type": "module",
   "scripts": {
     "build": "tsx scripts/cards.ts && next build",
-    "migrate": "wrangler d1 migrations apply DB --local",
-    "generate": "drizzle-kit generate",
-    "fixtures:local": "tsx scripts/fixtures.ts local",
-    "fixtures:preview": "tsx scripts/fixtures.ts preview",
     "dev": "tsx scripts/cards.ts && tsx scripts/local.ts dev 3000",
     "lint": "eslint src scripts tests *.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit.test.ts tests/admin.test.ts",
     "e2e": "playwright test",
     "ci": "npm run lint && npm run typecheck && npm test && npm run test:postgres && npm run e2e",
-    "rebuild": "npm run rebuild:total && wrangler d1 execute DB --local --file scripts/rebuild-stats.sql",
-    "rebuild:total": "wrangler d1 execute DB --local --file scripts/rebuild.sql",
     "preview:stats": "tsx scripts/cards.ts && tsx scripts/local.ts stats 8794",
     "preview:admin": "tsx scripts/dashboard-demo.ts",
     "preview:local": "tsx scripts/cards.ts && tsx scripts/local.ts portraits 8787",
@@ -45,7 +39,6 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261217.1",
     "@playwright/test": "^1.66.1",
     "@types/d3-geo": "^3.1.1",
     "@types/node": "^26.6.12",
@@ -61,8 +54,7 @@
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.177.0"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@esbuild-kit/core-utils": {
