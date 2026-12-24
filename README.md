@@ -2,7 +2,7 @@
 
 Use Node 24, npm and Docker. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:3000. The local launcher creates a fresh PostgreSQL 17 container and signing key for each run. Local votes and voter recognition reset on restart.
 
-`npm run build` prerenders the public pages and builds dynamic Next.js Route Handlers. GitHub Actions runs checks only. Deploy protected Vercel previews manually.
+`npm run build` prerenders the public pages and builds dynamic Next.js Route Handlers. Pushes to `migration/next-vercel` trigger GitHub checks and a separate [protected Vercel preview](docs/preview.md).
 
 For CI install Chromium with `npx playwright install --with-deps chromium` and run `npm run ci` with port 8791 free. Playwright builds Next.js and starts an isolated seeded database.
 
