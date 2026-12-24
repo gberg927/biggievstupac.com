@@ -29,3 +29,4 @@
 - [07 Prove an isolated Vercel preview](issues/07-preview.md) · Dependencies 06
 - [08 Prepare production and rehearse rollback](issues/08-launch.md) · Dependencies 07
 - [07b Retire legacy hosting](issues/11-legacy.md) · Dependencies 10
+- [07c Connect the protected pilot to GitHub](issues/12-git.md) · Dependencies 07

@@ -1,5 +1,7 @@
-name: Check rebuild
+name: Check Next.js poll
 on:
+  push:
+    branches: [migration/next-vercel]
   pull_request:
   workflow_dispatch:
 
